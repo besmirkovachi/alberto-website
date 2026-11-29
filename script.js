@@ -426,142 +426,55 @@
   }
 
   function kitchenVideo() {
-    const video = document.querySelector("#kitchen-video");
-    if (!video) return;
-    // Browsers without viewport observation retain their native controls.
-    if (!("IntersectionObserver" in window)) return;
-
-    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "video-toggle";
-    toggle.setAttribute("aria-controls", video.id);
-    let visible = false;
-    let autoplayVisible = false;
-    let pageHidden = false;
-    let userPaused = false;
-    let userStarted = false;
-    let autoplayBlocked = false;
-    let reducedMotion = motionPreference.matches;
-    let saveData = Boolean(connection?.saveData);
-    let playRequest = 0;
-    let playPending = false;
-
-    const updateButton = () => {
-      const playing = !video.paused || playPending;
-      toggle.textContent = playing ? "Video pausieren" : "Video abspielen";
-      toggle.setAttribute("aria-label", playing ? "Küchenvideo pausieren" : "Küchenvideo abspielen");
-      toggle.dataset.playing = String(playing);
-    };
-    const shouldPlay = () =>
-      visible && !document.hidden && !pageHidden && !userPaused &&
-      (userStarted || (!reducedMotion && !saveData && !autoplayBlocked &&
-        (autoplayVisible || !video.paused || playPending)));
-
-    function pause() {
-      // Invalidate a pending play promise: a late resolution must not restart
-      // playback after scrolling away, hiding the tab or pressing Pause.
-      playRequest += 1;
-      playPending = false;
-      video.pause();
-      updateButton();
-    }
-
-    function syncPlayback() {
-      if (!shouldPlay()) {
-        pause();
-        return;
-      }
-      if (!video.paused || playPending) return;
-      const request = ++playRequest;
-      playPending = true;
-      updateButton();
-      try {
-        const result = video.play();
-        Promise.resolve(result).then(() => {
-          if (request !== playRequest) return;
-          playPending = false;
-          if (!shouldPlay()) pause();
-          else updateButton();
-        }).catch(() => {
-          if (request !== playRequest) return;
-          // Autoplay restrictions are normal browser behavior. Keep the poster
-          // and manual Play available, without unhandled promise rejections.
-          playPending = false;
-          autoplayBlocked = true;
-          userStarted = false;
-          updateButton();
-        });
-      } catch (_) {
-        playPending = false;
-        autoplayBlocked = true;
-        userStarted = false;
-        updateButton();
-      }
-    }
-
-    toggle.addEventListener("click", () => {
-      if (!video.paused || playPending) {
-        userPaused = true;
-        userStarted = false;
-        pause();
-      } else {
-        userPaused = false;
-        userStarted = true;
-        autoplayBlocked = false;
-        // A click can precede the observer callback after a quick scroll.
-        const rect = video.getBoundingClientRect();
-        visible = rect.bottom > 0 && rect.top < window.innerHeight &&
-          rect.right > 0 && rect.left < window.innerWidth;
-        syncPlayback();
-      }
+    const videos = all(".kitchen-videos video");
+    if (!videos.length) return;
+    let active = null;
+    videos.forEach((video, index) => {
+      const player = video.closest(".kitchen-player");
+      const toggle = player.querySelector(".video-toggle");
+      let pending = false;
+      const update = () => {
+        const playing = pending || !video.paused;
+        toggle.textContent = playing ? "Video pausieren" : "Video abspielen";
+        toggle.setAttribute("aria-label", `Küchenvideo ${index + 1} ${playing ? "pausieren" : "abspielen"}`);
+      };
+      toggle.addEventListener("click", async () => {
+        if (pending || !video.paused) {
+          pending = false;
+          if (active === video) active = null;
+          video.pause();
+          update();
+          return;
+        }
+        active = video;
+        videos.forEach(other => { if (other !== video) other.pause(); });
+        if (!video.hasAttribute("src")) video.src = video.dataset.src;
+        video.controls = true;
+        pending = true;
+        update();
+        try {
+          await video.play();
+          if (active !== video || document.hidden) video.pause();
+        } catch (_) {
+          // Native controls and the retry button remain available.
+        } finally {
+          pending = false;
+          update();
+        }
+      });
+      video.addEventListener("play", () => {
+        active = video;
+        videos.forEach(other => { if (other !== video) other.pause(); });
+        update();
+      });
+      video.addEventListener("playing", () => player.classList.add("is-started"));
+      video.addEventListener("pause", () => { if (active === video) active = null; update(); });
+      video.addEventListener("ended", update);
+      update();
     });
-    video.addEventListener("play", () => {
-      if (!shouldPlay()) pause();
-      else updateButton();
-    });
-    video.addEventListener("pause", updateButton);
-    video.addEventListener("error", () => {
-      pause();
-      toggle.hidden = true;
-      video.controls = true;
-    });
-    document.addEventListener("visibilitychange", syncPlayback);
-    window.addEventListener("pagehide", () => {
-      pageHidden = true;
-      pause();
-    });
-    window.addEventListener("pageshow", () => {
-      pageHidden = false;
-      syncPlayback();
-    });
-    motionPreference.addEventListener("change", (event) => {
-      reducedMotion = event.matches;
-      // Changing the preference also stops an explicitly started video; the
-      // visitor can choose Play again in manual mode.
-      if (reducedMotion) userStarted = false;
-      syncPlayback();
-    });
-    connection?.addEventListener?.("change", () => {
-      saveData = Boolean(connection.saveData);
-      if (saveData) userStarted = false;
-      syncPlayback();
-    });
-    const observer = new IntersectionObserver((entries) => {
-      const entry = entries[entries.length - 1];
-      visible = entry.isIntersecting && entry.intersectionRatio > 0;
-      autoplayVisible = entry.intersectionRatio >= 0.5;
-      syncPlayback();
-    }, { threshold: [0, 0.5] });
-
-    video.muted = true;
-    video.playsInline = true;
-    video.loop = true;
-    updateButton();
-    video.insertAdjacentElement("afterend", toggle);
-    observer.observe(video);
-    // This is last: a failed enhancement must leave the native player usable.
-    video.controls = false;
+    const stop = () => { active = null; videos.forEach(video => video.pause()); };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    window.addEventListener("pagehide", stop);
   }
 
   root.classList.add("js");

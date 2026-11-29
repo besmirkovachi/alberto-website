@@ -163,22 +163,35 @@
         >Alberto in Bildern <span aria-hidden="true"><svg class="arrow-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span></a
       ><span class="kitchen-script" aria-hidden="true">Buon appetito!</span>
     </div>
-    <div class="kitchen-video reveal">
-      <video
-        id="kitchen-video"
-        controls
-        playsinline
-        muted
-        loop
-        preload="none"
-        poster="assets/kitchen-poster.webp"
-        aria-label="Einblick in die Küche von Alberto, ohne Ton"
-      >
-        <source src="assets/kueche.mp4" type="video/mp4" />
-        Ihr Browser unterstützt dieses Video nicht.
-        <a href="assets/kueche.mp4">Küchenvideo öffnen</a></video
-      ><span class="video-label">12 Sekunden aus unserer Küche</span>
-    </div>
+    <div class="kitchen-videos" role="region" aria-label="Vier Einblicke in unsere Küche" tabindex="0"><div class="kitchen-video">
+      <div class="kitchen-player">
+        <video id="kitchen-video-1" data-src="assets/kitchen-01-alberto.mp4" playsinline muted preload="none" width="512" height="910" aria-label="Küchenvideo 1 von Alberto"></video>
+        <img class="kitchen-preview" src="assets/kitchen-01-alberto.webp" width="512" height="910" loading="lazy" decoding="async" alt="Vorschaubild zum Küchenvideo 1 von Alberto">
+        <button class="video-toggle" type="button" aria-controls="kitchen-video-1" aria-label="Küchenvideo 1 abspielen">Video abspielen</button>
+        <noscript><a class="kitchen-direct" href="assets/kitchen-01-alberto.mp4">Video öffnen</a></noscript>
+      </div><span class="video-label">18,1 Sekunden aus unserer Küche</span>
+    </div><div class="kitchen-video">
+      <div class="kitchen-player">
+        <video id="kitchen-video-2" data-src="assets/kitchen-02-alberto.mp4" playsinline muted preload="none" width="512" height="910" aria-label="Küchenvideo 2 von Alberto"></video>
+        <img class="kitchen-preview" src="assets/kitchen-02-alberto.webp" width="512" height="910" loading="lazy" decoding="async" alt="Vorschaubild zum Küchenvideo 2 von Alberto">
+        <button class="video-toggle" type="button" aria-controls="kitchen-video-2" aria-label="Küchenvideo 2 abspielen">Video abspielen</button>
+        <noscript><a class="kitchen-direct" href="assets/kitchen-02-alberto.mp4">Video öffnen</a></noscript>
+      </div><span class="video-label">19,6 Sekunden aus unserer Küche</span>
+    </div><div class="kitchen-video">
+      <div class="kitchen-player">
+        <video id="kitchen-video-3" data-src="assets/kitchen-03-alberto.mp4" playsinline muted preload="none" width="512" height="910" aria-label="Küchenvideo 3 von Alberto"></video>
+        <img class="kitchen-preview" src="assets/kitchen-03-alberto.webp" width="512" height="910" loading="lazy" decoding="async" alt="Vorschaubild zum Küchenvideo 3 von Alberto">
+        <button class="video-toggle" type="button" aria-controls="kitchen-video-3" aria-label="Küchenvideo 3 abspielen">Video abspielen</button>
+        <noscript><a class="kitchen-direct" href="assets/kitchen-03-alberto.mp4">Video öffnen</a></noscript>
+      </div><span class="video-label">15,4 Sekunden aus unserer Küche</span>
+    </div><div class="kitchen-video">
+      <div class="kitchen-player">
+        <video id="kitchen-video-4" data-src="assets/kueche.mp4" playsinline muted preload="none" width="512" height="910" aria-label="Küchenvideo 4 von Alberto"></video>
+        <img class="kitchen-preview" src="assets/kitchen-poster.webp" width="512" height="910" loading="lazy" decoding="async" alt="Vorschaubild zum Küchenvideo 4 von Alberto">
+        <button class="video-toggle" type="button" aria-controls="kitchen-video-4" aria-label="Küchenvideo 4 abspielen">Video abspielen</button>
+        <noscript><a class="kitchen-direct" href="assets/kueche.mp4">Video öffnen</a></noscript>
+      </div><span class="video-label">12 Sekunden aus unserer Küche</span>
+    </div></div>
   </div>
 </section>
 <section
