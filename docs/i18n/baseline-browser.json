@@ -1,0 +1,93 @@
+{
+  "completedAt": "2026-12-02T22:08:24.423Z",
+  "passed": [
+    "All nine pages: metadata, semantics, local links and referenced assets",
+    "Social cards stay readable after touch interaction and keyboard focus",
+    "2026 PDF fidelity: 151 rows, 153 prices, exact names, portions, descriptions and 18 categories",
+    "Menu search, empty state, reset, category filtering and deep links",
+    "Mobile category selector, search combination, Back/Forward and direct links stay synchronized",
+    "Search handles rapid input, accents, composition and literal markup with responsive 4×CPU rendering",
+    "Gallery filters and keyboard lightbox navigation preserve the active group",
+    "Mobile navigation: dialog, focus containment, Escape and link navigation",
+    "Reduced motion: original hero stays visible, intro and smooth scrolling are disabled",
+    "Automatic logo intro is visible on fresh entry and reload despite the old session flag or blocked storage",
+    "GSAP intro completes and interrupts; Lenis and ScrollTrigger respond to preference changes",
+    "Touch scrolling stays native and mobile dialog locks, restores and dismisses correctly",
+    "Gallery lightbox pauses desktop Lenis, restores focus and closes on backdrop",
+    "Unavailable optional animation libraries preserve content, menu search and native navigation",
+    "Responsive layout: every page at 1440, 820, 390, 360 and 320 pixels",
+    "No browser JavaScript errors or HTTP errors during the complete suite"
+  ],
+  "failures": [
+    {
+      "name": "Kitchen video: lazy viewport autoplay, inline muted loop, persistent manual pause and preference change",
+      "error": "locator.evaluate: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#kitchen-video')\u001b[22m\n\n    at /workspace/alberto-i18n/tests/browser.cjs:749:36\n    at async check (/workspace/alberto-i18n/tests/browser.cjs:58:5)\n    at async main (/workspace/alberto-i18n/tests/browser.cjs:739:3)\n    at async /workspace/alberto-i18n/tests/browser.cjs:1133:5"
+    },
+    {
+      "name": "Kitchen video: reduced-motion/data-saver opt-in and blocked-autoplay recovery remain usable",
+      "error": "locator.evaluate: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#kitchen-video')\u001b[22m\n\n    at /workspace/alberto-i18n/tests/browser.cjs:799:21\n    at async check (/workspace/alberto-i18n/tests/browser.cjs:58:5)\n    at async main (/workspace/alberto-i18n/tests/browser.cjs:774:3)\n    at async /workspace/alberto-i18n/tests/browser.cjs:1133:5"
+    },
+    {
+      "name": "Homepage photograph fills the opening on desktop and small phones",
+      "error": "AssertionError [ERR_ASSERTION]: 390px: action sits inside the large photograph\n    at /workspace/alberto-i18n/tests/browser.cjs:849:20\n    at async check (/workspace/alberto-i18n/tests/browser.cjs:58:5)\n    at async main (/workspace/alberto-i18n/tests/browser.cjs:811:3)\n    at async /workspace/alberto-i18n/tests/browser.cjs:1133:5"
+    },
+    {
+      "name": "Progressive enhancement: content and navigation remain available without JavaScript",
+      "error": "locator.evaluate: Timeout 6000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#kitchen-video')\u001b[22m\n\n    at /workspace/alberto-i18n/tests/browser.cjs:1082:29\n    at async check (/workspace/alberto-i18n/tests/browser.cjs:58:5)\n    at async main (/workspace/alberto-i18n/tests/browser.cjs:1060:3)\n    at async /workspace/alberto-i18n/tests/browser.cjs:1133:5"
+    },
+    {
+      "name": "Clean URLs: direct entry, refresh, HEAD, query strings and menu fragments",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '/galerie'\n- '/speisekarte'\n\n    at /workspace/alberto-i18n/tests/browser.cjs:1110:18\n    at async check (/workspace/alberto-i18n/tests/browser.cjs:58:5)\n    at async main (/workspace/alberto-i18n/tests/browser.cjs:1088:3)\n    at async /workspace/alberto-i18n/tests/browser.cjs:1133:5"
+    }
+  ],
+  "skipped": [],
+  "browserErrors": [],
+  "metrics": {
+    "search": {
+      "environment": "Headless Chromium, 390×844 touch emulation, 4× CPU throttling; synthetic lab measurement, not field INP or a physical phone",
+      "samples": 50,
+      "inputToSecondAnimationFrameP95Ms": 45.4,
+      "maximumMs": 91,
+      "longTasksOver50Ms": 3,
+      "longestTaskMs": 70
+    },
+    "hero-1440x900": {
+      "width": 1440,
+      "height": 900,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1425,
+        "height": 104,
+        "right": 1425,
+        "bottom": 104
+      },
+      "media": {
+        "x": 0,
+        "y": 104,
+        "width": 1425,
+        "height": 796,
+        "right": 1425,
+        "bottom": 900
+      },
+      "title": {
+        "x": 63.359375,
+        "y": 477.015625,
+        "width": 649.515625,
+        "height": 194.984375,
+        "right": 712.875,
+        "bottom": 672
+      },
+      "action": {
+        "x": 63.359375,
+        "y": 778,
+        "width": 207.40625,
+        "height": 54,
+        "right": 270.765625,
+        "bottom": 832
+      },
+      "imageSource": "assets/hero.webp"
+    }
+  },
+  "base_commit": "260dd798500871e4f89877b116da8aef55ba61bf"
+}
