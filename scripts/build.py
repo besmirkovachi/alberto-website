@@ -8,6 +8,7 @@ import os
 import re
 from urllib.parse import urlsplit
 from social import social_links
+from i18n import CONFIG, BUSINESS, document, output_file, sitemap
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = os.environ.get('SITE_URL', 'https://restaurantalberto.de').rstrip('/')
@@ -170,6 +171,7 @@ def gallery():
 schema={'@context':'https://schema.org','@type':'Restaurant','name':'Ristorante Pizzeria Alberto','telephone':'+4976216869205','email':'info@restaurant-alberto.de','servesCuisine':'Italian','address':{'@type':'PostalAddress','streetAddress':'Holzmattenweg 13','postalCode':'79576','addressLocality':'Weil am Rhein','addressCountry':'DE'},'openingHoursSpecification':[{'@type':'OpeningHoursSpecification','dayOfWeek':['Monday','Tuesday','Thursday','Friday','Saturday','Sunday'],'opens':start,'closes':end} for start,end in [('11:30','14:00'),('17:00','22:30')]]}
 if SITE_URL: schema.update(url=SITE_URL,image=SITE_URL+'/assets/hero.webp',hasMenu=SITE_URL+'/speisekarte')
 
+rendered = {}
 for page,(title,desc) in PAGES.items():
     if args.page and page != args.page:
         continue
@@ -180,6 +182,7 @@ for page,(title,desc) in PAGES.items():
     if page == 'mittagstisch':
         css_files.append('mittagstisch.css')
         data = json.loads((ROOT/'templates'/'mittagstisch-menu.json').read_text())
+        data['prices'] = BUSINESS['lunch']['prices']
         payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
         body = body.replace('{{LUNCH_DATA}}', payload)
     if page == 'speisekarte': css_files.append('menu-premium.css')
@@ -222,14 +225,20 @@ for page,(title,desc) in PAGES.items():
     arrow='<svg class="arrow-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
     flower='<svg class="flower-icon" viewBox="0 0 100 100" width="50" height="50" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M50 6v88M6 50h88M19 19l62 62M19 81l62-62"/><circle cx="50" cy="50" r="16"/></g></svg>'
     html=html.replace('↗',arrow).replace('✳',flower)
-    (ROOT/f'{page}.html').write_text(html)
+    for language in CONFIG['languages']:
+        destination = output_file(page, language)
+        rendered[destination] = document(html, page, language, SITE_URL)
+# Validate every translation before replacing any generated page.
+for destination, content in rendered.items():
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(content, encoding='utf-8')
 if args.page:
     print(f'Built {args.page}.html')
     raise SystemExit(0)
 if SITE_URL:
     urls=''.join(f'<url><loc>{escape(SITE_URL+("/" if p=="index" else "/"+p))}</loc></url>' for p in PAGES)
-    (ROOT/'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
+    (ROOT/'sitemap.xml').write_text(sitemap(SITE_URL))
 elif (ROOT/'sitemap.xml').exists():
     (ROOT/'sitemap.xml').unlink()
-(ROOT/'robots.txt').write_text('User-agent: *\n'+('Allow: /\n' if INDEXABLE else 'Disallow: /\n')+(f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
-print(f'Built {len(PAGES)} static pages. Search indexing: {"enabled" if INDEXABLE else "disabled for draft"}.')
+(ROOT/'robots.txt').write_text('User-agent: *\n'+('Allow: /\n\n' if INDEXABLE else 'Disallow: /\n')+(f'Sitemap: {SITE_URL}/sitemap.xml\n' if SITE_URL else ''))
+print(f'Built {len(PAGES) * len(CONFIG['languages'])} static pages. Search indexing: {"enabled" if INDEXABLE else "disabled for draft"}.')

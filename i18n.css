@@ -1,0 +1,9 @@
+/* Language links only. Existing layout, media and animation styles are shared. */
+.language-switch{display:flex;align-items:center;gap:2px;flex-shrink:0;border:1px solid currentColor;border-radius:2px;color:var(--paper);font:500 10px/1.2 var(--font-sans,Manrope,sans-serif);letter-spacing:.04em}
+.language-switch a{display:flex;align-items:center;justify-content:center;min-width:28px;min-height:44px;padding:4px;text-decoration:none;color:inherit;opacity:.65}
+.language-switch a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.language-switch a:hover,.language-switch a:focus-visible{opacity:1}
+.language-switch a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.language-switch-mobile{color:var(--green);width:max-content;margin:16px 0 0 auto}
+.language-switch-mobile a{min-width:44px}
+@media(min-width:1001px){.language-switch-mobile{display:none}}

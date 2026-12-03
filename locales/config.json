@@ -1,0 +1,72 @@
+{
+  "default": "de",
+  "languages": {
+    "de": {
+      "name": "Deutsch",
+      "locale": "de_DE",
+      "date_locale": "de-DE"
+    },
+    "en": {
+      "name": "English",
+      "locale": "en_GB",
+      "date_locale": "en-GB"
+    }
+  },
+  "planned_languages": [
+    "fr",
+    "it"
+  ],
+  "pages": {
+    "index": {
+      "de": "/",
+      "en": "/en/"
+    },
+    "speisekarte": {
+      "de": "/speisekarte",
+      "en": "/en/menu"
+    },
+    "mittagstisch": {
+      "de": "/mittagstisch",
+      "en": "/en/lunch"
+    },
+    "ueber-uns": {
+      "de": "/ueber-uns",
+      "en": "/en/about"
+    },
+    "galerie": {
+      "de": "/galerie",
+      "en": "/en/gallery"
+    },
+    "feiern": {
+      "de": "/feiern",
+      "en": "/en/private-events"
+    },
+    "bestellen": {
+      "de": "/bestellen",
+      "en": "/en/order"
+    },
+    "kontakt": {
+      "de": "/kontakt",
+      "en": "/en/contact"
+    },
+    "impressum": {
+      "de": "/impressum",
+      "en": "/en/legal-notice"
+    },
+    "datenschutz": {
+      "de": "/datenschutz",
+      "en": "/en/privacy"
+    }
+  },
+  "business_tokens": {
+    "Ristorante Pizzeria Alberto": "name",
+    "Besmir Kovachi": "proprietor",
+    "+4976216869205": "phone",
+    "+49 7621 686 92 05": "phone_display",
+    "info@restaurant-alberto.de": "email",
+    "DE362123542": "vat_id",
+    "Holzmattenweg 13": "address.streetAddress",
+    "79576": "address.postalCode",
+    "Weil am Rhein": "address.addressLocality"
+  }
+}

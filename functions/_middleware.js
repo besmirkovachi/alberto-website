@@ -1,5 +1,5 @@
-const pages = new Set(["/", "/index", "/index/", "/index.html", "/bestellen", "/bestellen/", "/bestellen.html"]);
-const privatePath = /^\/(?:server|scripts|tests|templates|functions)(?:\/|$)|^\/(?:\.[^/]*|package(?:-lock)?\.json|MANIFEST\.json|README\.md|KONTROLLET\.md|LEXO-FILLIMISHT\.txt|THIRD-PARTY\.md)$/i;
+const pages = new Set(["/", "/index", "/index/", "/index.html", "/bestellen", "/bestellen/", "/bestellen.html", "/en/", "/en/index.html", "/en/order", "/en/order.html"]);
+const privatePath = /^\/(?:server|scripts|tests|templates|functions|locales|data|docs|backups)(?:\/|$)|^\/(?:\.[^/]*|package(?:-lock)?\.json|MANIFEST\.json|README\.md|KONTROLLET\.md|LEXO-FILLIMISHT\.txt|THIRD-PARTY\.md)$/i;
 
 export async function onRequest(context) {
   let pathname;

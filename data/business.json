@@ -1,0 +1,43 @@
+{
+  "name": "Ristorante Pizzeria Alberto",
+  "proprietor": "Besmir Kovachi",
+  "phone": "+4976216869205",
+  "phone_display": "+49 7621 686 92 05",
+  "email": "info@restaurant-alberto.de",
+  "vat_id": "DE362123542",
+  "address": {
+    "streetAddress": "Holzmattenweg 13",
+    "postalCode": "79576",
+    "addressLocality": "Weil am Rhein",
+    "addressCountry": "DE"
+  },
+  "opening_days": [
+    "Monday",
+    "Tuesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+  ],
+  "opening_times": [
+    [
+      "11:30",
+      "14:00"
+    ],
+    [
+      "17:00",
+      "22:30"
+    ]
+  ],
+  "lunch": {
+    "prices": [
+      "17,90 €",
+      "12,50 €",
+      "13,90 €",
+      "13,50 €"
+    ],
+    "special_name": "Espresso & Tiramisu",
+    "special_price": "4,90 €"
+  },
+  "delivery_minimum": "20 €"
+}

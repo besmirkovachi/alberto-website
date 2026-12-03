@@ -3,6 +3,8 @@
 
 (() => {
   const root = document.documentElement;
+  const copy = JSON.parse(document.getElementById("alberto-i18n")?.textContent || "{}");
+  const say = (key, fallback) => copy[key] ?? fallback;
 
   const motionPreference = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
@@ -180,7 +182,7 @@
     if (!input || !counter || !empty) return;
     const normalize = (value) =>
       value
-        .toLocaleLowerCase("de-DE")
+        .toLocaleLowerCase(say("locale", "de-DE"))
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/ß/g, "ss")
@@ -279,8 +281,8 @@
       if (categorySelect) categorySelect.value = category;
       const categoryTitle = category === "all" ? "" : categoryTitles.get(category);
       counter.textContent = count
-        ? `${count} ${count === 1 ? "Eintrag" : "Einträge"}${categoryTitle ? ` · ${categoryTitle}` : " auf unserer Karte"}${terms.length ? " für Ihre Suche" : ""}`
-        : "Keine passenden Einträge gefunden.";
+        ? `${count} ${count === 1 ? say("entry", "Eintrag") : say("entries", "Einträge")}${categoryTitle ? ` · ${categoryTitle}` : say("on_menu", " auf unserer Karte")}${terms.length ? say("for_search", " für Ihre Suche") : ""}`
+        : say("no_results", "Keine passenden Einträge gefunden.");
       empty.hidden = count !== 0;
       contentChanged(afterTyping);
     }
@@ -365,12 +367,12 @@
           filter.setAttribute("aria-pressed", String(filter === button)),
         );
         if (counter)
-          counter.textContent = `${count} ${count === 1 ? "Bild" : "Bilder"} angezeigt.`;
+          counter.textContent = `${count} ${count === 1 ? say("image", "Bild") : say("images", "Bilder")} ${say("shown", "angezeigt.")}`;
         notifyContent(document.querySelector(".gallery-grid"));
       }),
     );
     if (counter && tiles.length)
-      counter.textContent = `${tiles.length} Bilder angezeigt.`;
+      counter.textContent = `${tiles.length} ${say("images", "Bilder")} ${say("shown", "angezeigt.")}`;
     if (!box || !links.length) return;
     const image = box.querySelector("img");
     const caption = box.querySelector("figcaption");
@@ -388,7 +390,7 @@
       image.src = link.href;
       image.alt = thumbnail?.alt || "";
       image.decoding = "async";
-      caption.textContent = `${link.dataset.caption || image.alt} · Bild ${selected + 1} von ${visibleLinks.length}`;
+      caption.textContent = `${link.dataset.caption || image.alt} · ${say("image", "Bild")} ${selected + 1} ${say("of", "von")} ${visibleLinks.length}`;
       previous.disabled = visibleLinks.length < 2;
       next.disabled = visibleLinks.length < 2;
     }
@@ -435,8 +437,8 @@
       let pending = false;
       const update = () => {
         const playing = pending || !video.paused;
-        toggle.textContent = playing ? "Video pausieren" : "Video abspielen";
-        toggle.setAttribute("aria-label", `Küchenvideo ${index + 1} ${playing ? "pausieren" : "abspielen"}`);
+        toggle.textContent = playing ? say("pause_video", "Video pausieren") : say("play_video", "Video abspielen");
+        toggle.setAttribute("aria-label", `${say("kitchen_video", "Küchenvideo")} ${index + 1} ${playing ? say("pause", "pausieren") : say("play", "abspielen")}`);
       };
       toggle.addEventListener("click", async () => {
         if (pending || !video.paused) {
@@ -477,6 +479,15 @@
     window.addEventListener("pagehide", stop);
   }
 
+  // URLs carry the language; no cookies, storage or automatic redirects.
+  all(".language-switch a").forEach(link => {
+    link.addEventListener("click", () => {
+      const target = new URL(link.href);
+      target.search = window.location.search;
+      target.hash = window.location.hash;
+      link.href = target.href;
+    });
+  });
   root.classList.add("js");
   // Content is visible even when the optional GSAP enhancement cannot load.
   all(".reveal").forEach((element) => {
