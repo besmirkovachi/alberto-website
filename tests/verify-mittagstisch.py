@@ -34,5 +34,7 @@ for name, description in data["recipes"].items():
     assert any(line == source or line.startswith(source + " **") for line in dictionary.splitlines()), name
 html = (root / "mittagstisch.html").read_text()
 embedded = re.search(r'<script id="lunch-data" type="application/json">(.*?)</script>', html, re.S)
-assert json.loads(embedded[1]) == data
+actual = json.loads(embedded[1])
+assert actual.pop('prices') == json.loads((root / 'data/business.json').read_text())['lunch']['prices']
+assert actual == data
 print("Verified 192 positions, 48 accompaniments, 92 descriptions and the embedded page data.")

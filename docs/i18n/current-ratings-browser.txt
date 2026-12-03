@@ -1,0 +1,1 @@
+PASS static DE/EN reviews: 12 page/viewport checks, provider links, no background API, no browser errors

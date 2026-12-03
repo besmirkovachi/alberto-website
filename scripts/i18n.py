@@ -90,7 +90,7 @@ class LocalizedHTML(HTMLParser):
                     value = self.search[value]
                 elif key == 'data-group':
                     value = translate(value, self.language)
-                elif tag == 'html' and key == 'lang':
+                elif key == 'lang' and value in {'de', 'it'}:
                     value = self.language
             result.append(key if value is None else f'{key}="{escape(value, quote=True)}"')
         self.output.append('<' + tag + (' ' + ' '.join(result) if result else '') + '>')
@@ -121,7 +121,7 @@ class LocalizedHTML(HTMLParser):
             self.output.append(value)
             return
         # Dish names are shared data, never passed to a translation catalog.
-        dish_name = (self.stack and self.stack[-1][0] == 'h3'
+        dish_name = (self.stack and self.stack[-1][1].get('id') == 'lunch-special-title') or (self.stack and self.stack[-1][0] == 'h3'
                      and any('dish-title' in a.get('class', '').split() for _, a in self.stack))
         self.output.append(escape(value if dish_name else translate(value, self.language), quote=False))
 
@@ -141,9 +141,10 @@ def bind_business(html, page):
         value = BUSINESS
         for key in field.split('.'):
             value = value[key]
-        html = html.replace(original, escape(str(value), quote=False))
+        html = html.replace(original, escape(str(value), quote=True))
     # Scope offer prices: never rewrite a menu item with the same amount.
     if page == 'mittagstisch':
+        html = html.replace('<h3 id="lunch-special-title">Espresso &amp; Tiramisu</h3>', '<h3 id="lunch-special-title">' + escape(BUSINESS['lunch']['special_name']) + '</h3>')
         html = html.replace('<p>4,90 €</p>', '<p>' + escape(BUSINESS['lunch']['special_price']) + '</p>')
     if page == 'bestellen':
         html = html.replace('20 €', escape(BUSINESS['delivery_minimum']))
@@ -180,6 +181,7 @@ def document(html, page, language, site_url):
     mobile = re.search(r'(<div class="mobile-menu-top">.*?</button></div>)', body, re.S)
     if mobile:
         body = body[:mobile.end()] + language_links(page, language, True) + body[mobile.end():]
+    body = body.replace('<noscript><nav class="nojs-nav"', '<noscript>' + language_links(page, language, True) + '<nav class="nojs-nav"', 1)
     head += f'<link rel="stylesheet" href="/i18n.css?v={hashlib.sha256((ROOT / "i18n.css").read_bytes()).hexdigest()[:12]}">'
     runtime = catalog['runtime']
     head += '<script id="alberto-i18n" type="application/json">' + json.dumps(runtime, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c') + '</script>'

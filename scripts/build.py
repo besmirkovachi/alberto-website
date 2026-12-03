@@ -8,7 +8,7 @@ import os
 import re
 from urllib.parse import urlsplit
 from social import social_links
-from i18n import CONFIG, BUSINESS, document, output_file, sitemap
+from i18n import CONFIG, CATALOGS, BUSINESS, document, output_file, sitemap
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = os.environ.get('SITE_URL', 'https://restaurantalberto.de').rstrip('/')
@@ -23,18 +23,7 @@ if INDEXABLE and not SITE_URL:
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--page', choices=['mittagstisch'], help='Build only the lunch page; leave all other output intact.')
 args = parser.parse_args()
-PAGES = {
-    'mittagstisch': ('Mittagstisch in Weil am Rhein', 'Entdecken Sie den abwechslungsreichen italienischen Mittagstisch im Ristorante Pizzeria Alberto in Weil am Rhein. Pizza, Pasta und täglich wechselnde Spezialitäten.'),
-    'index': ('Italienisches Restaurant & Pizzeria in Weil am Rhein', 'Italienisch essen gehen in Weil am Rhein: Pizza, Pasta und mehr im Ristorante Pizzeria Alberto. Speisekarte entdecken und telefonisch einen Tisch reservieren.'),
-    'speisekarte': ('Speisekarte Alberto Weil am Rhein – Pizza & Pasta', 'Entdecken Sie die italienische Speisekarte von Alberto in Weil am Rhein: Pizza, Pasta, Risotto, Fleisch, Fisch und Desserts. Gerichte und Preise im Überblick.'),
-    'ueber-uns': ('Über uns · Italienisch im Herzen', 'Lernen Sie Ristorante Pizzeria Alberto in Weil am Rhein kennen. Italienische Küche und persönliche Gastfreundschaft seit 2023.'),
-    'galerie': ('Galerie · Ein Blick zu Alberto', 'Einblicke in unsere Küche, unsere Gerichte und den separaten Raum für private Feiern bei Alberto in Weil am Rhein.'),
-    'feiern': ('Private Feiern · Ihr Raum bei Alberto', 'Ein separater Raum im Obergeschoss für Geburtstage, Familienfeiern und gemeinsame Abende. Möglichkeiten und Verfügbarkeit telefonisch besprechen.'),
-    'bestellen': ('Lieferung & Abholung · Alberto für zu Hause', 'Italienische Küche für zu Hause. Bei Alberto online oder telefonisch bestellen. Lieferung ab 20 € Mindestbestellwert.'),
-    'kontakt': ('Kontakt & Anfahrt · Besuchen Sie Alberto', 'Ristorante Pizzeria Alberto, Holzmattenweg 13, 79576 Weil am Rhein. Telefon +49 7621 686 92 05. Mittwoch Ruhetag.'),
-    'impressum': ('Impressum', 'Anbieterinformationen und Kontakt für das Ristorante Pizzeria Alberto in Weil am Rhein.'),
-    'datenschutz': ('Datenschutz', 'Informationen zur Datenverarbeitung auf der Website des Ristorante Pizzeria Alberto.'),
-}
+PAGES = tuple(CONFIG['pages'])
 NAV = [('speisekarte','Speisekarte'),('ueber-uns','Über uns'),('galerie','Galerie'),('feiern','Private Feiern'),('bestellen','Lieferung'),('kontakt','Kontakt')]
 HEADER_NAV = [NAV[0], ('mittagstisch', 'Mittagstisch'), *NAV[1:]]
 SIZES = {'hero':(1536,1024),'pizza':(1024,1536),'antipasti':(1024,1536),'steak':(1024,1536),'dessert':(1536,1152),'fish':(1536,1152),'risotto':(1152,1536),'pasta':(1152,1536),'room':(1152,1536),'room2':(1152,1536),'room3':(1152,1536),'event':(1152,1536)}
@@ -172,7 +161,9 @@ schema={'@context':'https://schema.org','@type':'Restaurant','name':'Ristorante 
 if SITE_URL: schema.update(url=SITE_URL,image=SITE_URL+'/assets/hero.webp',hasMenu=SITE_URL+'/speisekarte')
 
 rendered = {}
-for page,(title,desc) in PAGES.items():
+for page in PAGES:
+    title = CATALOGS['de']['seo'][page]['title']
+    desc = CATALOGS['de']['seo'][page]['description']
     if args.page and page != args.page:
         continue
     body=(ROOT/'templates'/f'{page}.html').read_text()
@@ -194,28 +185,7 @@ for page,(title,desc) in PAGES.items():
     page_styles=''.join(f'<link rel="stylesheet" href="{name}">' for name in css_files)
     canonical=SITE_URL+('/' if page=='index' else '/'+page) if SITE_URL else ''
     metadata=f'<link rel="canonical" href="{escape(canonical)}"><meta property="og:url" content="{escape(canonical)}">' if canonical else ''
-    document_title = title if page == 'speisekarte' else title + ' | Ristorante Pizzeria Alberto'
-    document_desc = desc
-    # Bestellen SEO copy is separate from the unchanged Open Graph copy.
-    if page == 'bestellen':
-        document_title = 'Essen bestellen in Weil am Rhein | Pizza & Pasta – Alberto'
-        document_desc = 'Pizza und Pasta bei Alberto in Weil am Rhein bestellen: direkt online oder telefonisch. Lieferung und Abholung – hier geht’s zur Bestellung.'
-    # Kontakt SEO copy is separate from the unchanged Open Graph copy.
-    if page == 'kontakt':
-        document_title = 'Tisch reservieren in Weil am Rhein | Kontakt – Alberto'
-        document_desc = 'Reservieren Sie Ihren Tisch bei Ristorante Pizzeria Alberto in Weil am Rhein telefonisch: +49 7621 686 92 05. Hier finden Sie Öffnungszeiten und Anfahrt.'
-    # Feiern SEO copy is separate from the unchanged Open Graph copy.
-    if page == 'feiern':
-        document_title = 'Geburtstag & Familienfeier in Weil am Rhein | Alberto'
-        document_desc = 'Geburtstag, Familienfeier oder Gruppenessen in Weil am Rhein: Entdecken Sie den separaten Raum bei Alberto. Termin und Möglichkeiten persönlich anfragen.'
-    # About-page SEO copy is separate from the unchanged Open Graph copy.
-    if page == 'ueber-uns':
-        document_title = 'Über uns | Ristorante Pizzeria Alberto in Weil am Rhein'
-        document_desc = 'Lernen Sie Ristorante Pizzeria Alberto in Weil am Rhein kennen: italienische Küche, Pizza und Pasta und ein Ort für gemeinsame Zeit mit Familie und Freunden.'
-    # Gallery SEO copy is separate from the unchanged Open Graph copy.
-    if page == 'galerie':
-        document_title = 'Galerie | Ristorante Pizzeria Alberto in Weil am Rhein'
-        document_desc = 'Entdecken Sie Ristorante Pizzeria Alberto in Weil am Rhein in Bildern: italienische Gerichte, gemütlicher Gastraum und ein separater Raum für private Feiern.'
+    document_title, document_desc = title, desc
     html=f'''<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#173b2e">
 <title>{escape(document_title)}</title><meta name="description" content="{escape(document_desc,quote=True)}"><meta name="robots" content="{"index,follow" if INDEXABLE else "noindex,follow"}">
@@ -236,7 +206,6 @@ if args.page:
     print(f'Built {args.page}.html')
     raise SystemExit(0)
 if SITE_URL:
-    urls=''.join(f'<url><loc>{escape(SITE_URL+("/" if p=="index" else "/"+p))}</loc></url>' for p in PAGES)
     (ROOT/'sitemap.xml').write_text(sitemap(SITE_URL))
 elif (ROOT/'sitemap.xml').exists():
     (ROOT/'sitemap.xml').unlink()

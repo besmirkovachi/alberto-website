@@ -1,0 +1,4 @@
+
+> alberto-website@1.0.0 check
+> node --check script.js && node --check motion.js && node --check ratings.js && node --check server/index.cjs && node --check server/ratings.cjs && node --check mittagstisch.js
+

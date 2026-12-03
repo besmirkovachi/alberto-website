@@ -1,0 +1,213 @@
+{
+  "completedAt": "2026-12-03T12:11:05.378Z",
+  "passed": [
+    "All nine pages: metadata, semantics, local links and referenced assets",
+    "Social cards stay readable after touch interaction and keyboard focus",
+    "2026 PDF fidelity: 151 rows, 153 prices, exact names, portions, descriptions and 18 categories",
+    "Menu search, empty state, reset, category filtering and deep links",
+    "Mobile category selector, search combination, Back/Forward and direct links stay synchronized",
+    "Search handles rapid input, accents, composition and literal markup with responsive 4×CPU rendering",
+    "Gallery filters and keyboard lightbox navigation preserve the active group",
+    "Mobile navigation: dialog, focus containment, Escape and link navigation",
+    "Reduced motion: original hero stays visible, intro and smooth scrolling are disabled",
+    "Four kitchen videos: click-to-load, inline playback, exclusive player and manual pause",
+    "Kitchen videos: reduced-motion/data-saver opt-in and rejected-play retry",
+    "Homepage photograph fills the opening on desktop and small phones",
+    "Automatic logo intro is visible on fresh entry and reload despite the old session flag or blocked storage",
+    "GSAP intro completes and interrupts; Lenis and ScrollTrigger respond to preference changes",
+    "Touch scrolling stays native and mobile dialog locks, restores and dismisses correctly",
+    "Gallery lightbox pauses desktop Lenis, restores focus and closes on backdrop",
+    "Unavailable optional animation libraries preserve content, menu search and native navigation",
+    "Responsive layout: every page at 1440, 820, 390, 360 and 320 pixels",
+    "Progressive enhancement: content and navigation remain available without JavaScript",
+    "Clean URLs: direct entry, refresh, HEAD, query strings and menu fragments",
+    "No browser JavaScript errors or HTTP errors during the complete suite"
+  ],
+  "failures": [],
+  "skipped": [],
+  "browserErrors": [],
+  "metrics": {
+    "search": {
+      "environment": "Headless Chromium, 390×844 touch emulation, 4× CPU throttling; synthetic lab measurement, not field INP or a physical phone",
+      "samples": 50,
+      "inputToSecondAnimationFrameP95Ms": 65.3,
+      "maximumMs": 76.6,
+      "longTasksOver50Ms": 4,
+      "longestTaskMs": 66
+    },
+    "hero-1440x900": {
+      "width": 1440,
+      "height": 900,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 1425,
+        "height": 104,
+        "right": 1425,
+        "bottom": 104
+      },
+      "media": {
+        "x": 0,
+        "y": 104,
+        "width": 1425,
+        "height": 796,
+        "right": 1425,
+        "bottom": 900
+      },
+      "title": {
+        "x": 63.359375,
+        "y": 477.015625,
+        "width": 649.515625,
+        "height": 194.984375,
+        "right": 712.875,
+        "bottom": 672
+      },
+      "action": {
+        "x": 63.359375,
+        "y": 778,
+        "width": 207.40625,
+        "height": 54,
+        "right": 270.765625,
+        "bottom": 832
+      },
+      "imageSource": "assets/hero.webp"
+    },
+    "hero-390x844": {
+      "width": 390,
+      "height": 844,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 82,
+        "right": 390,
+        "bottom": 82
+      },
+      "media": {
+        "x": 0,
+        "y": 82,
+        "width": 390,
+        "height": 707,
+        "right": 390,
+        "bottom": 789
+      },
+      "title": {
+        "x": 24,
+        "y": 521.140625,
+        "width": 342,
+        "height": 92.359375,
+        "right": 366,
+        "bottom": 613.5
+      },
+      "action": {
+        "x": 24,
+        "y": 703,
+        "width": 181.390625,
+        "height": 50,
+        "right": 205.390625,
+        "bottom": 753
+      },
+      "imageSource": "assets/hero.webp"
+    },
+    "hero-320x568": {
+      "width": 320,
+      "height": 568,
+      "header": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 82,
+        "right": 320,
+        "bottom": 82
+      },
+      "media": {
+        "x": 0,
+        "y": 82,
+        "width": 320,
+        "height": 540,
+        "right": 320,
+        "bottom": 622
+      },
+      "title": {
+        "x": 22,
+        "y": 379.4375,
+        "width": 276,
+        "height": 84.5625,
+        "right": 298,
+        "bottom": 464
+      },
+      "action": {
+        "x": 22,
+        "y": 542,
+        "width": 156.09375,
+        "height": 50,
+        "right": 178.09375,
+        "bottom": 592
+      },
+      "imageSource": "assets/hero.webp"
+    }
+  },
+  "screenshots": "/tmp/alberto-i18n-updated",
+  "sourceCommit": "b4b911570efb1614cc5e95b74fd60bb00c1c7b4c",
+  "menuSource": "Alberto_Menü_2026.pdf",
+  "menuSourceSHA256": "1759cca442c4eea2817cd8e91efb962c6fc67c1ac68f37f9d057d5b474f49fa6",
+  "sourceHashes": {
+    "_routes.json": "651b51c4234165a772c11d24a3b3084c15ae09c61bcef047708109c84014dbc4",
+    "bestellen.html": "777837e7b5f57596aae0df2062a9db01965e50e0a80e31fc672aff206df34d7d",
+    "datenschutz.html": "57b05a6b682417ae844850bad0e850c57733baddb3c0f3926b224d4fd428cf27",
+    "feiern.html": "56e13023d14818edb7e408fa84fb7be732d9e9688df60042a695798c3501ca7d",
+    "functions/_middleware.js": "378348672bc6600b76147f3325399d2390ffcdb5330dd871afcc20b26d7d11a6",
+    "functions/api/ratings.js": "b3624d449dcd4761ecd160d8f727bf6758e8a89b2dd826352900b883661e3734",
+    "galerie.html": "642cbd82152765d8b35594c9b66332c9524d42b284098c963b59f9cd9bb17118",
+    "homepage-mittagstisch.css": "7ed7b05dd942d73aa58b53ce54056a845428ffccb4aed82624ecd4f21be491f5",
+    "i18n.css": "48b41f5280f72efcf3b1f66dc10f304415aa59096d1ad505da633d4081283a30",
+    "impressum.html": "19c34ab8420d69fcb1352cdac417c9d4af9da9a20e2d5a3f4b25e3bc3d9c6312",
+    "index.html": "9a973a75347de1cf2dde33a28990f8ff65d3c340c0bb7bb394262b61f989dd19",
+    "kontakt.html": "a9007de8c99dd46116b7c1b4a52a7322f5022d1b3dd5174aa67b5c51140dac4e",
+    "menu-premium.css": "6f7d051a3e8ffeb8e5447cce943a848bc21b3f098f19c7cc8fcc92c72a1599e8",
+    "menu.json": "68bcb25a474b95eda3c730f99bad572e333e59f86ff7b6b88abaa7c6bab38b16",
+    "mittagstisch.css": "17257f326a14135525da7edced86733a1f49d59ce2b6bf10b505dfd02e4a648f",
+    "mittagstisch.html": "ffd31569d6392b5dc716167f843032e4eff3b172669482154a6a37adc418fa42",
+    "mittagstisch.js": "4c0905c3eca0ea4154b971e0dbb0fb8ca4064c2e47cc3ae944b7cf24b1b1ff88",
+    "motion.js": "f743f382fb2601ece1c7c88845b655b6e2fd0e35c41783083961b83345a807bc",
+    "premium.css": "9bd60cd2e5acfa88077324591aa05a47e4cb566fe5c99e56413e17a2930c4f82",
+    "ratings.css": "b415ddb921dc473b5971546823484108b99e097364615e76050662ffc80d7544",
+    "ratings.js": "010001220d354a369146e7f25ed2c544b74f1b71f416564c8ae27c70a11a1197",
+    "script.js": "b1b0381a38ce75bf070848d3b25c8d3e2707c8cf9e4932d04081a4b8283d0f2e",
+    "scripts/build.py": "7d3ee85f8a05f8822a0dce5242f8d909359e6086f1be1a0790631b1113ac9286",
+    "scripts/i18n.py": "9ff0c8d60d5213917b0aa794a43a67bc1568eac186f502583691390c21a90d58",
+    "scripts/package.py": "f3e5d912f9917b6ebcbd1dbe86737e8a6ae987926fe163349117349f58673255",
+    "scripts/social.py": "e20477d2dc8aa955984de4c8bd401af9bcab236f1b468091cf6aec22c5d24dbf",
+    "scripts/vendor-motion.cjs": "adb743145ebaa1fef86bb728a09f7d6e20aafe3e96a7b7b8648babf09d9c5c27",
+    "server/index.cjs": "a847fd9f9e8dfd5c34a6546b42cf9ea171e67315bde16095adee1fd0d54adcf1",
+    "server/ratings.cjs": "f0cadc0be3c293f119d940f691f08676ec50c7ce3c443cfe6ea5e9160b89bfec",
+    "service-pages.css": "35fe6083a95341b4c75c947a4fa96a0b6511d9b79d2d0105dfdca49868e60eaa",
+    "speisekarte.html": "ef2800e7be6e847072dfbf00323a34e7ac5e2c9cabee571242b040098b92e91d",
+    "story-pages.css": "c19c3f82d49fd265951b0ae82edaccb3bafd80f0e9ec2e756caf1389acbf244b",
+    "style.css": "ac9bfbcd05de356ce96088756c57c58ec719eb6590e412849ad1ef06f09a5bb2",
+    "templates/bestellen.html": "32ff8c2622028ec1892577a3c815cfd692bc196ce62dc89c2609ceb473287046",
+    "templates/datenschutz.html": "7d227af132ae8859a5183d915c8c6385b15630436a9936e0b2f8ef4d17e6034c",
+    "templates/feiern.html": "3342c3cb29cdef78429eb24c9ec5fecbb2aec7f50553bcba231b19f21b6c3462",
+    "templates/galerie.html": "77f7b611805969acefa003bcac9dd7e6cf4f629bb7fd09d8ce752e60513db966",
+    "templates/impressum.html": "ac17d7b096aef9356d8a01399fb5d950606389696ea649623f8aff40c8fa2dd3",
+    "templates/index.html": "beacdcc8eab0019be4e16d35e7d0f27bca1acaf4dbc9f30ffad48385f82c9f99",
+    "templates/kontakt.html": "659d8bceb91903269b5851e36bc49b9a8d0f94d09fcd3efcff648294ae082581",
+    "templates/mittagstisch.html": "13db71654986d461e99fea1b72e2f7ec4fb718adeb47e3b98bc15ffbec85268b",
+    "templates/speisekarte.html": "c3fd0a50a5493ce4f69f4a59c543ae6e1853050112f99144f0552ced3e1e434a",
+    "templates/ueber-uns.html": "00a8f322b252a808798f026c3767ae5dd6fa3ff69a3e071ccfbee4902e0c5bdc",
+    "tests/browser.cjs": "e08b915e49a76a5a2c7411070bbca371ca74d2f1574ec980a3c4676a08fa8bae",
+    "tests/menu-2026.json": "2827b120f6f5f32a939ceb9ca773c4437ba057d233604d749fbb060651ee5d0d",
+    "tests/ratings-browser.cjs": "6e02b6c133e1a865660437f13062a9b9d993e6aa12ed7c0c17529e3c97341117",
+    "tests/ratings.cjs": "d43f6f935db7cf16ed83e729a116e1a26a6c4e3c04ae0121b9416cc6e4182def",
+    "tests/static-server.py": "5b89f3fe718c601ef534b77d4b06634547d8db5e0ac513c01cd88fded1c00491",
+    "tests/v1-menu.json": "c6a1a812773020ee6abd05ba09aaa8e2a8bc75636afa4f7b730c8fcd9eb17a29",
+    "ueber-uns.html": "9c65009440c3c1d605ef90ef65e9003b95a7d540b8ad6f2b92e3c84c7979c9e3"
+  },
+  "viewports": [
+    1440,
+    820,
+    390,
+    360,
+    320
+  ]
+}

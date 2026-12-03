@@ -1,0 +1,41 @@
+{
+  "scope": "Static transfer-size comparison. Gzip estimate, not field Core Web Vitals.",
+  "files": {
+    "index.html": {
+      "before_bytes": 35598,
+      "after_bytes": 38890,
+      "before_gzip": 6912,
+      "after_gzip": 7775
+    },
+    "speisekarte.html": {
+      "before_bytes": 74023,
+      "after_bytes": 77359,
+      "before_gzip": 11171,
+      "after_gzip": 12053
+    },
+    "mittagstisch.html": {
+      "before_bytes": 31408,
+      "after_bytes": 34619,
+      "before_gzip": 6871,
+      "after_gzip": 7703
+    },
+    "script.js": {
+      "before_bytes": 17652,
+      "after_bytes": 18448,
+      "before_gzip": 5144,
+      "after_gzip": 5406
+    },
+    "mittagstisch.js": {
+      "before_bytes": 7773,
+      "after_bytes": 8365,
+      "before_gzip": 2935,
+      "after_gzip": 3141
+    }
+  },
+  "new_language_css": {
+    "bytes": 900,
+    "gzip": 454
+  },
+  "shared_media": true,
+  "external_translation_requests": 0
+}

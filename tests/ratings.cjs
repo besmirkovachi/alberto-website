@@ -28,11 +28,14 @@ test("Provider updates are retrieved again, outages never reuse previous success
   const service=createRatingsService({fetchImpl:async()=>{calls++;if(calls===3)throw Error('offline');return new Response(providerHTML.replace('5 Sterne',calls===1?'5 Sterne':'4,9 Sterne'));}});
   assert.equal((await service('lieferando')).rating,5);assert.equal((await service('lieferando')).rating,4.9);assert.deepEqual(await service('lieferando'),{provider:'lieferando',status:'unavailable'});
 });
-test("HTTP adapter injects only the same-origin endpoint, disables API caching and hides private files", async () => {
+test("HTTP adapter preserves static rating markup, disables API caching and hides private files", async () => {
   const server=createServer({getRating:async provider=>({provider,status:'unavailable'})});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${server.address().port}`;
   try {
-    assert.match(await (await fetch(base)).text(),/name="alberto-ratings-endpoint" content="\/api\/ratings"/);
+    const html=await (await fetch(base)).text();
+    assert.doesNotMatch(html,/name="alberto-ratings-endpoint"/);
+    assert.doesNotMatch(html,/<script[^>]+src="[^"]*ratings.js/);
+    assert.match(html,/data-rating-mode="manual"/);
     const api=await fetch(base+'/api/ratings?provider=google');assert.equal(api.headers.get('cache-control'),'no-store');assert.equal((await api.json()).status,'unavailable');
     assert.equal((await fetch(base+'/api/ratings?provider=unknown')).status,400);
     for(const file of ['/server/ratings.cjs','/.env','/.git/config','/tests/ratings.cjs','/assets/../server/ratings.cjs','/assets/%2e%2e%2fserver%2fratings.cjs']) assert.equal((await fetch(base+file)).status,404,file);

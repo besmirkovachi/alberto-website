@@ -5,6 +5,10 @@ import json
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
+import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
@@ -87,7 +91,9 @@ class Invariants(unittest.TestCase):
         for page in i18n.CONFIG['pages']:
             for lang in i18n.CONFIG['languages']:
                 with self.subTest(page=page, lang=lang):
-                    result = Page(i18n.output_file(page, lang).read_text())
+                    markup = i18n.output_file(page, lang).read_text()
+                    if lang == 'en': self.assertNotIn('lang="it"', markup)
+                    result = Page(markup)
                     url = 'https://restaurantalberto.de' + i18n.route(page, lang)
                     self.assertEqual([x['href'] for x in result.links if x.get('rel') == 'canonical'], [url])
                     self.assertEqual(result.meta['robots'], 'index,follow')
@@ -108,6 +114,46 @@ class Invariants(unittest.TestCase):
         self.assertEqual(i18n.localized_url('/speisekarte?source=test#pizza', 'en'), '/en/menu?source=test#pizza')
         self.assertEqual(i18n.localized_url('https://www.lieferando.de/test', 'en'), 'https://www.lieferando.de/test')
         self.assertEqual(i18n.localized_url('tel:+4976216869205', 'en'), 'tel:+4976216869205')
+
+    def test_ingredient_numbers_and_allergen_markings(self):
+        descriptions = [i['description'] for c in json.loads((ROOT / 'menu.json').read_text()) for i in c['items']]
+        descriptions += list(json.loads((ROOT / 'templates/mittagstisch-menu.json').read_text())['recipes'].values())
+        glossary = {'Sahne': 'cream', 'Schwein': 'pork', 'Puten': 'turkey', 'Garnelen': 'prawn', 'Thunfisch': 'tuna', 'Sardellen': 'anchov', 'Champignons': 'mushroom', 'Schinken': 'ham', 'Mozzarella': 'mozzarella', 'Gorgonzola': 'gorgonzola'}
+        for original in descriptions:
+            translated = i18n.translate(original, 'en')
+            self.assertEqual(re.findall(r'\d+(?:[,.]\d+)?', original), re.findall(r'\d+(?:[,.]\d+)?', translated), original)
+            self.assertEqual(re.findall(r'\([A-Z0-9, .]+\)', original), re.findall(r'\([A-Z0-9, .]+\)', translated), original)
+            for de, en in glossary.items():
+                if de.lower() in original.lower(): self.assertIn(en, translated.lower(), original)
+
+    def test_isolated_build_is_repeatable_shared_and_fails_before_writing(self):
+        with tempfile.TemporaryDirectory(prefix='alberto-i18n-build-') as tmp:
+            copy = Path(tmp) / 'site'
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns('.git', 'assets', 'node_modules', '__pycache__', 'backups', 'artifacts'))
+            def build(ok=True):
+                result = subprocess.run([sys.executable, 'scripts/build.py'], cwd=copy, capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, ok, result.stderr[-1500:])
+            def outputs(): return {str(p.relative_to(copy)): p.read_bytes() for p in list(copy.glob('*.html')) + list((copy / 'en').glob('*.html')) + [copy / 'sitemap.xml', copy / 'robots.txt']}
+            before = outputs(); build(); self.assertEqual(outputs(), before)
+            # A single shared menu edit must update both languages, without a new name translation.
+            menu = json.loads((copy / 'menu.json').read_text())
+            menu[0]['items'][0]['name'] = 'Shared Name Test'
+            menu[0]['items'][0]['price'] = '13,01 €'
+            (copy / 'menu.json').write_text(json.dumps(menu, ensure_ascii=False))
+            facts = json.loads((copy / 'data/business.json').read_text())
+            facts['phone'] = '+497621000000'
+            facts['lunch']['prices'][0] = '18,01 €'
+            (copy / 'data/business.json').write_text(json.dumps(facts, ensure_ascii=False))
+            build()
+            for file in ('speisekarte.html', 'en/menu.html'):
+                page = Page((copy / file).read_text()); self.assertEqual(page.names[0], 'Shared Name Test'); self.assertEqual(page.prices[0], '13,01 €')
+                self.assertIn('tel:+497621000000', (copy / file).read_text())
+            for file in ('mittagstisch.html', 'en/lunch.html'):
+                self.assertEqual(Page((copy / file).read_text()).scripts['lunch-data']['prices'][0], '18,01 €')
+            before = outputs()
+            catalog = json.loads((copy / 'locales/en.json').read_text()); catalog['text'].pop('Zum Inhalt springen')
+            (copy / 'locales/en.json').write_text(json.dumps(catalog))
+            build(False); self.assertEqual(outputs(), before)
 
 
 if __name__ == '__main__': unittest.main(verbosity=2)
