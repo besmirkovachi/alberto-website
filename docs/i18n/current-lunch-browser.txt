@@ -1,0 +1,7 @@
+{
+  "passed": [
+    "de: launch 20–23, weekdays, all first-week dishes/prices/descriptions, Wednesday, manual selection, live Saturday/Monday rollover, holidays, closures",
+    "en: launch 20–23, weekdays, all first-week dishes/prices/descriptions, Wednesday, manual selection, live Saturday/Monday rollover, holidays, closures"
+  ]
+}
+PASS static DE/EN reviews: 12 page/viewport checks, provider links, no background API, no browser errors

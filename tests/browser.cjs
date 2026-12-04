@@ -23,7 +23,7 @@ const pages = [
   "impressum",
   "datenschutz",
 ];
-const sourceCommit = "43749a496c5e66064a33e21137de92f53aaf341a";
+const sourceCommit = require("node:child_process").execFileSync("git", ["rev-parse", "HEAD"], {cwd:root, encoding:"utf8"}).trim();
 // This independent fixture comes from the two PDF audits, not production menu.json.
 // tests/v1-menu.json remains the historical V1 reference, not the current menu.
 const menuReference = JSON.parse(fs.readFileSync(path.join(__dirname, "menu-2026.json"), "utf8"));
@@ -307,11 +307,11 @@ async function main() {
             assert.equal(await page.locator(`main a[href="${url}"]`).count(), 1, `Contact: ${name} also appears in the social section`);
           }
         }
-        const data = JSON.parse(
-          await page
-            .locator('script[type="application/ld+json"]')
-            .textContent(),
-        );
+        const schemas = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(JSON.parse);
+        assert.equal(schemas.length, 2);
+        const data = schemas.find(s => s['@type'] === 'Restaurant');
+        const webpage = schemas.find(s => s['@type'] === 'WebPage');
+        assert.equal(webpage.inLanguage, 'de');
         assert.equal(data["@type"], "Restaurant");
         assert.equal(data.address.streetAddress, "Holzmattenweg 13");
         assert.equal(data.telephone, "+4976216869205");
@@ -685,6 +685,8 @@ async function main() {
           `No background control receives focus after Tab ${i + 1}`,
         );
       }
+      // Start inside the dialog after any native browser-chrome Tab stop.
+      await page.locator(".menu-close").focus();
       await page.locator(".brand").evaluate((element) => element.focus());
       assert.ok(
         await page.evaluate(() =>
@@ -737,72 +739,62 @@ async function main() {
   );
 
   await check(
-    "Kitchen video: lazy viewport autoplay, inline muted loop, persistent manual pause and preference change",
+    "Four kitchen videos: click-to-load, inline playback, exclusive player and manual pause",
     async () => {
-      const { context, page } = await newPage({ reducedMotion: "no-preference" });
+      const { context, page } = await newPage();
       const requests = [];
-      page.on("request", (request) => { if (request.url().includes("/assets/kueche.mp4")) requests.push(request.url()); });
+      page.on("request", r => { if (/\.mp4(?:\?|$)/.test(r.url())) requests.push(r.url()); });
       await visit(page);
-      const video = page.locator("#kitchen-video");
-      const toggle = page.locator(".video-toggle");
-      assert.equal(requests.length, 0, "Offscreen video must not consume media bandwidth on load");
-      assert.deepEqual(await video.evaluate((element) => ({ muted: element.muted, inline: element.playsInline, loop: element.loop, controls: element.controls, preload: element.preload, paused: element.paused })), { muted: true, inline: true, loop: true, controls: false, preload: "none", paused: true });
-      assert.equal(await toggle.getAttribute("aria-controls"), "kitchen-video");
-      await video.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-      await page.waitForFunction(() => { const video = document.querySelector("#kitchen-video"); return !video.paused && video.currentTime > 0; });
+      const videos = page.locator(".kitchen-videos video");
+      const toggles = page.locator(".kitchen-videos .video-toggle");
+      assert.equal(await videos.count(), 4);
+      assert.deepEqual(await videos.evaluateAll(v => v.map(x => x.getAttribute("data-src"))), ["assets/kitchen-01-alberto.mp4", "assets/kitchen-02-alberto.mp4", "assets/kitchen-03-alberto.mp4", "assets/kueche.mp4"]);
+      for (let i = 0; i < 4; i++) {
+        assert.deepEqual(await videos.nth(i).evaluate(v => ({muted:v.muted, inline:v.playsInline, preload:v.preload, paused:v.paused, src:v.hasAttribute("src"), autoplay:v.autoplay})), {muted:true, inline:true, preload:"none", paused:true, src:false, autoplay:false});
+        assert.equal(await toggles.nth(i).getAttribute("aria-controls"), `kitchen-video-${i + 1}`);
+      }
+      await videos.first().scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      assert.equal(requests.length, 0, "Scrolling to posters must not download any MP4");
+      for (const i of [0, 1]) {
+        await toggles.nth(i).click();
+        await page.waitForFunction(i => { const v=document.querySelectorAll(".kitchen-videos video")[i]; return !v.paused && v.currentTime > 0; }, i);
+      }
+      assert.ok(await videos.first().evaluate(v => v.paused), "Starting the next video pauses the previous one");
+      assert.equal(await toggles.nth(1).getAttribute("aria-label"), "Küchenvideo 2 pausieren");
+      await toggles.nth(1).click();
+      assert.ok(await videos.nth(1).evaluate(v => v.paused));
+      await page.evaluate(() => window.scrollTo(0,0));
+      await videos.nth(1).scrollIntoViewIfNeeded();
+      assert.ok(await videos.nth(1).evaluate(v => v.paused), "Scrolling never overrides manual pause");
       assert.ok(requests.length > 0);
-      assert.equal(await toggle.getAttribute("aria-label"), "Küchenvideo pausieren");
-      await toggle.click();
-      assert.ok(await video.evaluate((element) => element.paused));
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      await page.waitForTimeout(100);
-      await video.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-      await page.waitForTimeout(200);
-      assert.ok(await video.evaluate((element) => element.paused), "Scrolling back never overrides an explicit Pause");
-      await toggle.click();
-      await page.waitForFunction(() => !document.querySelector("#kitchen-video").paused);
-      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-      await page.waitForFunction(() => document.querySelector("#kitchen-video").paused);
-      await video.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-      await page.waitForFunction(() => !document.querySelector("#kitchen-video").paused);
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.waitForFunction(() => document.querySelector("#kitchen-video").paused);
       await context.close();
     },
   );
 
   await check(
-    "Kitchen video: reduced-motion/data-saver opt-in and blocked-autoplay recovery remain usable",
+    "Kitchen videos: reduced-motion/data-saver opt-in and rejected-play retry",
     async () => {
-      for (const preference of ["reduced-motion", "data-saver", "autoplay-blocked"]) {
-        const { context, page } = await newPage({ reducedMotion: preference === "reduced-motion" ? "reduce" : "no-preference" });
-        if (preference === "data-saver") {
-          await page.addInitScript(() => {
-            const connection = new EventTarget();
-            connection.saveData = true;
-            Object.defineProperty(navigator, "connection", { configurable: true, value: connection });
-          });
-        }
-        if (preference === "autoplay-blocked") {
-          await page.addInitScript(() => {
-            const original = HTMLMediaElement.prototype.play;
-            let attempts = 0;
-            HTMLMediaElement.prototype.play = function () {
-              attempts += 1;
-              if (attempts === 1) return Promise.reject(new DOMException("Simulated browser autoplay policy", "NotAllowedError"));
-              return original.call(this);
-            };
-          });
-        }
+      for (const preference of ["reduced-motion", "data-saver", "play-rejected"]) {
+        const { context, page } = await newPage({ reducedMotion: "reduce" });
+        if (preference === "data-saver") await page.addInitScript(() => Object.defineProperty(navigator, "connection", {configurable:true, value:{saveData:true}}));
+        if (preference === "play-rejected") await page.addInitScript(() => {
+          const original = HTMLMediaElement.prototype.play;
+          let attempts=0;
+          HTMLMediaElement.prototype.play=function() { if (++attempts===1) return Promise.reject(new DOMException("Simulated play policy", "NotAllowedError")); return original.call(this); };
+        });
         await visit(page);
-        const video = page.locator("#kitchen-video");
-        await video.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
-        await page.waitForTimeout(250);
-        assert.ok(await video.evaluate((element) => element.paused), `${preference}: video remains paused`);
-        assert.equal(await page.locator(".video-toggle").getAttribute("aria-label"), "Küchenvideo abspielen");
-        await page.locator(".video-toggle").click();
-        await page.waitForFunction(() => !document.querySelector("#kitchen-video").paused);
-        assert.ok(await video.evaluate((element) => element.muted && element.playsInline));
+        const video=page.locator("#kitchen-video-1"), toggle=page.locator('.video-toggle').first();
+        await video.scrollIntoViewIfNeeded();
+        assert.ok(await video.evaluate(v=>v.paused && !v.hasAttribute("src")), preference);
+        await toggle.click();
+        if (preference === "play-rejected") {
+          await page.waitForFunction(()=>document.querySelector('.video-toggle').textContent==='Video abspielen');
+          assert.ok(await video.evaluate(v=>v.paused));
+          await toggle.click();
+        }
+        await page.waitForFunction(()=>!document.querySelector('#kitchen-video-1').paused);
+        assert.ok(await video.evaluate(v=>v.muted && v.playsInline));
         await context.close();
       }
     },
@@ -826,7 +818,7 @@ async function main() {
           await visit(page);
           const geometry = await page.evaluate(() => {
             const rect = (selector) => {
-              const bounds = document.querySelector(selector).getBoundingClientRect();
+              const bounds = [...document.querySelectorAll(selector)].find(e => e.getClientRects().length).getBoundingClientRect();
               return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, right: bounds.right, bottom: bounds.bottom };
             };
             return {
@@ -1078,9 +1070,16 @@ async function main() {
       );
       await noOverflow(page, "no-JavaScript menu");
       await visit(page);
-      const video = page.locator("#kitchen-video");
-      assert.ok(await video.evaluate((element) => element.controls && element.paused && element.preload === "none"), "Native video controls remain available when JavaScript is disabled");
-      assert.equal(await page.locator(".video-toggle").count(), 0);
+      const videos = page.locator(".kitchen-videos video");
+      assert.equal(await videos.count(), 4);
+      assert.ok(await videos.evaluateAll(v => v.every(x => x.paused && x.preload === "none" && !x.hasAttribute("src"))));
+      const direct = page.locator("noscript .kitchen-direct");
+      assert.equal(await direct.count(), 4);
+      for (let i=0;i<4;i++) {
+        assert.ok(await direct.nth(i).isVisible(), "Without JS, a direct native-video link remains available");
+        assert.equal(await direct.nth(i).getAttribute("href"), await videos.nth(i).getAttribute("data-src"));
+        assert.equal((await page.request.get(new URL(await direct.nth(i).getAttribute("href"), baseURL).href)).status(), 200);
+      }
       await context.close();
     },
   );
@@ -1107,7 +1106,7 @@ async function main() {
           }
           const bottom = page.locator(".mobile-actions a");
           assert.equal(await bottom.nth(0).getAttribute("href"), "tel:+4976216869205");
-          assert.equal(await bottom.nth(1).getAttribute("href"), slug === "speisekarte" ? "/bestellen" : "/speisekarte");
+          assert.equal(await bottom.nth(1).getAttribute("href"), slug === "speisekarte" ? "/bestellen" : slug === "feiern" ? "/galerie" : "/speisekarte");
         }
         for (const fragment of ["pizza", "pasta"]) {
           await visit(page, "speisekarte", `#${fragment}`);
@@ -1155,7 +1154,7 @@ async function main() {
       sourceHashes, viewports: [1440, 820, 390, 360, 320],
     };
     fs.writeFileSync(path.join(screenshots, "results.json"), `${JSON.stringify(report, null, 2)}\n`);
-    fs.writeFileSync(path.join(__dirname, "delivery-results.json"), `${JSON.stringify(report, null, 2)}\n`);
+
     if (failures.length) {
       console.error(
         `\n${failures.length} check(s) failed. Details: ${path.join(screenshots, "results.json")}`,

@@ -57,14 +57,21 @@
   if (typeof document === "undefined") return;
 
   const element = id => document.getElementById(id);
+  const copy = JSON.parse(element("alberto-i18n")?.textContent || "{}");
+  const say = (key, fallback) => copy[key] ?? fallback;
+  const closureText = (day, closures) => {
+    const reason = closureReason(day, closures);
+    if (!reason) return "";
+    return reason.startsWith("Betriebsferien") ? say("closures", reason) : say("holidays", reason);
+  };
   const data = JSON.parse(element("lunch-data").textContent);
-  const formatter = options => new Intl.DateTimeFormat("de-DE", {timeZone: "UTC", ...options});
+  const formatter = options => new Intl.DateTimeFormat(say("locale", "de-DE"), {timeZone: "UTC", ...options});
   const weekRange = formatter({day: "numeric", month: "long", year: "numeric"});
   const shortDate = formatter({day: "2-digit", month: "2-digit"});
   const longDate = formatter({day: "2-digit", month: "2-digit", year: "numeric"});
-  const weekdays = ["Montag", "Dienstag", "Donnerstag", "Freitag"];
-  const categories = ["Fleisch / Fisch", "Pizza", "Pasta", "Alberto Spezial"];
-  const prices = ["17,90 €", "12,50 €", "13,90 €", "13,50 €"];
+  const weekdays = copy.weekdays || ["Montag", "Dienstag", "Donnerstag", "Freitag"];
+  const categories = copy.categories || ["Fleisch / Fisch", "Pizza", "Pasta", "Alberto Spezial"];
+  const prices = data.prices || ["17,90 €", "12,50 €", "13,90 €", "13,50 €"];
   let calendar;
   let selected;
   let timer;
@@ -94,11 +101,11 @@
     if (!show) return;
     const day = calendar.monday + serviceOffsets[selected];
     element("lunch-day").textContent = weekdays[selected] + " · " + longDate.format(day * dayMs);
-    const closed = closureReason(day, data.closures);
+    const closed = closureText(day, data.closures);
     let availability = closed;
     if (!closed && day === calendar.today) {
-      if (calendar.minutes < 690) availability = "Heute ab 11:30 Uhr.";
-      if (calendar.minutes >= 840) availability = "Der heutige Mittagstisch ist beendet.";
+      if (calendar.minutes < 690) availability = say("before_lunch", "Heute ab 11:30 Uhr.");
+      if (calendar.minutes >= 840) availability = say("after_lunch", "Der heutige Mittagstisch ist beendet.");
     }
     message("lunch-availability", availability);
     if (closed) return;
@@ -108,7 +115,7 @@
       row.className = "lunch-dish";
       const heading = document.createElement("dt");
       heading.append(make("span", "lunch-label", categories[i]), make("span", "lunch-dish-name", name), make("span", "lunch-price", prices[i]));
-      const description = data.recipes[name] + (i === 0 ? " Dazu: " + side + "." : "");
+      const description = data.recipes[name] + (i === 0 ? say("with_side", " Dazu: ") + side + "." : "");
       row.append(heading, make("dd", "", description));
       list.append(row);
     });
@@ -132,11 +139,11 @@
       element("lunch-calendar").hidden = false;
       element("lunch-week").textContent = active
         ? weekRange.formatRange(new Date(calendar.monday * dayMs), new Date((calendar.monday + 4) * dayMs))
-        : "Ab 23. November 2026";
+        : say("launch_date", "Ab 23. November 2026");
       let notice = "";
-      if (!active) notice = "Unser Mittagstisch startet am 23. November 2026.";
-      else if (calendar.weekend) notice = "Vorschau auf die kommende Woche · Am Wochenende bieten wir keinen Mittagstisch an.";
-      else if (selected < 0) notice = "Mittwoch ist unser Ruhetag. Unser Restaurant bleibt heute geschlossen. Wählen Sie einen anderen Tag unserer Wochenkarte.";
+      if (!active) notice = say("launch_notice", "Unser Mittagstisch startet am 23. November 2026.");
+      else if (calendar.weekend) notice = say("weekend_notice", "Vorschau auf die kommende Woche · Am Wochenende bieten wir keinen Mittagstisch an.");
+      else if (selected < 0) notice = say("wednesday_notice", "Mittwoch ist unser Ruhetag. Unser Restaurant bleibt heute geschlossen. Wählen Sie einen anderen Tag unserer Wochenkarte.");
       message("lunch-notice", notice);
       const days = element("lunch-days");
       days.replaceChildren();
@@ -146,8 +153,8 @@
         const button = document.createElement("button");
         button.type = "button";
         button.setAttribute("aria-controls", "lunch-selection");
-        button.setAttribute("aria-label", [weekdays[i], date, closureReason(day, data.closures)].filter(Boolean).join(", "));
-        button.append(make("strong", "", weekdays[i].slice(0, 2)), " " + date);
+        button.setAttribute("aria-label", [weekdays[i], date, closureText(day, data.closures)].filter(Boolean).join(", "));
+        button.append(make("strong", "", copy.weekday_short?.[i] || weekdays[i].slice(0, 2)), " " + date);
         button.addEventListener("click", () => {
           selected = i;
           showMenu(true);

@@ -16,6 +16,7 @@
     "/ratings.js",
     "/menu.json",
     "/robots.txt",
-    "/sitemap.xml"
+    "/sitemap.xml",
+    "/i18n.css"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "completedAt": "2026-12-03T12:04:15.808Z",
+  "browser": "Chromium",
+  "passed": [
+    "180 page/viewport combinations; header balance, translated navigation, internal routes",
+    "Language switching retains every page, query and fragment; navigation retains language",
+    "English menu: names/prices shared, ingredient search, filters, empty state and reset",
+    "English gallery: 49 photos, filter, lightbox keyboard and translated counters",
+    "All 20 routes support GET, HEAD, refresh and private files remain unavailable",
+    "English content and equivalent page links work without JavaScript",
+    "Preview screenshots and hero/bottom-bar responsive actions",
+    "No uncaught JavaScript errors"
+  ],
+  "failures": [],
+  "errors": []
+}

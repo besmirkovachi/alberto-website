@@ -1,0 +1,31 @@
+
+> alberto-website@1.0.0 test:i18n
+> python3 tests/i18n.py && node --test tests/mittagstisch.cjs tests/lunch-i18n.cjs
+
+test_german_content_media_and_metadata_are_preserved (__main__.Invariants.test_german_content_media_and_metadata_are_preserved) ... ok
+test_ingredient_numbers_and_allergen_markings (__main__.Invariants.test_ingredient_numbers_and_allergen_markings) ... ok
+test_isolated_build_is_repeatable_shared_and_fails_before_writing (__main__.Invariants.test_isolated_build_is_repeatable_shared_and_fails_before_writing) ... ok
+test_missing_translations_fail_and_names_have_no_catalog (__main__.Invariants.test_missing_translations_fail_and_names_have_no_catalog) ... ok
+test_seo_all_twenty_pages (__main__.Invariants.test_seo_all_twenty_pages) ... ok
+test_shared_menu_names_prices_and_lunch_rotation (__main__.Invariants.test_shared_menu_names_prices_and_lunch_rotation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.548s
+
+OK
+✔ Berlin launch preview, real weekday selection, Wednesday and weekend (1.177301ms)
+✔ 12-week repeat never shifts for holidays or closures (5.48875ms)
+✔ Baden-Württemberg fixed and movable holidays in future years (0.546919ms)
+✔ DST, December/January and a client clock in another timezone (0.902165ms)
+✔ All 12 weeks have four complete menus in service order (1.486559ms)
+✔ Berlin midnight preview, including the launch weekend and year boundary (1.568129ms)
+✔ Statutory BW holidays, regular service dates and inclusive restaurant closures (0.464897ms)
+✔ First-launch preview is limited to 20–22 November in Berlin (0.219765ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.12877

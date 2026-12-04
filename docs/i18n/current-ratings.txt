@@ -1,0 +1,17 @@
+
+> alberto-website@1.0.0 test:ratings
+> node --test tests/ratings.cjs
+
+✔ Lieferando reads only the labelled restaurant aggregate (2.219775ms)
+✔ Google stays unavailable without configuration and never fabricates a rating (0.318521ms)
+✔ Google requests the confirmed place; key stays on server; provider data is validated (28.057069ms)
+✔ Provider updates are retrieved again, outages never reuse previous successful values (1.063273ms)
+✔ HTTP adapter preserves static rating markup, disables API caching and hides private files (57.725893ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 223.682343

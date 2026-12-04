@@ -17,6 +17,15 @@ const PAGE_FILES = new Map([
   ["/impressum", "impressum.html"],
   ["/datenschutz", "datenschutz.html"],
 ]);
+// The same route map drives the static build and local preview.
+const languageConfig = require("../locales/config.json");
+for (const translations of Object.values(languageConfig.pages)) {
+  for (const [language, route] of Object.entries(translations)) {
+    if (language === languageConfig.default) continue;
+    PAGE_FILES.set(route, route.endsWith("/") ? route.slice(1) + "index.html" : route.slice(1) + ".html");
+  }
+}
+const publicLanguagePages = new Set(PAGE_FILES.values());
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".txt": "text/plain", ".xml": "application/xml" };
 function createServer({ getRating = createRatingsService() } = {}) {
   return http.createServer(async (req, res) => {
@@ -37,7 +46,7 @@ function createServer({ getRating = createRatingsService() } = {}) {
       // Serve only public website files; never .env, server source or Git metadata.
       const publicRoot = /^(?:[a-z][a-z0-9-]*\.(?:html|css|js)|menu\.json|robots\.txt|sitemap\.xml)$/.test(name);
       const publicAsset = /^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:css|js|svg|webp|png|jpg|woff2|mp4)$/.test(name);
-      if (!publicRoot && !publicAsset) { res.writeHead(404); return res.end("Not found"); }
+      if (!publicRoot && !publicAsset && !publicLanguagePages.has(name)) { res.writeHead(404); return res.end("Not found"); }
       const file = path.join(ROOT, name);
       let body = await fs.readFile(file);
       if (name.endsWith(".html")) body = Buffer.from(body.toString().replace('<meta name="alberto-ratings-endpoint" content="">', '<meta name="alberto-ratings-endpoint" content="/api/ratings">'));

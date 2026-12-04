@@ -1,0 +1,38 @@
+{
+  "feiern.html": {
+    "checked_in_sha256": "c07a6776119b1e43d9830536cb16f3fc0051483740102afd2b87fd87aa45a9dc",
+    "rebuilt_sha256": "3ee5583c0cebb69c48709f0c1f62e57fcc3166ed66593d09dafbe1921045a3eb"
+  },
+  "kontakt.html": {
+    "checked_in_sha256": "61064c9ed69c97fed60366e7312be965a47da3c02e2b9c99f1ed84db677ad685",
+    "rebuilt_sha256": "f62bd6c88a62976890bd6cdfc07035361091a3114471756c94b355ad0f6e6746"
+  },
+  "bestellen.html": {
+    "checked_in_sha256": "97dfb63e2fe31a09ed3aacb5e486bb4c672074f87474906d1e31569d371c8521",
+    "rebuilt_sha256": "ab6d360172e8cc0f76bff578947eef462081208324be056bc82c5dac3d56efd3"
+  },
+  "impressum.html": {
+    "checked_in_sha256": "4db11e3f041914b7764ac98504f805252a1eb9d3eecd8886e3b130dd4027e755",
+    "rebuilt_sha256": "9ef2169758793aec1fe064bfdefa1324107526e3a8308460306ac77e877ca922"
+  },
+  "ueber-uns.html": {
+    "checked_in_sha256": "69ece02efb8eace1b4df55a7adfdae2214566ce85c8d427ebda3e7f32c02b285",
+    "rebuilt_sha256": "dfac494b007cc8e5ab1668191f4ca8305a62185191c8f167d40bdd43da7a66a4"
+  },
+  "datenschutz.html": {
+    "checked_in_sha256": "f55d7d2dee8856e9406b9226f87156c42fef544d108715210cc3335f43913643",
+    "rebuilt_sha256": "bd5ddce7167c0ed48401a56ab772251efc320a9ad88644201ce4b698e5d40f42"
+  },
+  "galerie.html": {
+    "checked_in_sha256": "afcad42c84a0c4cbbb56ee1d6aa4b844e9ca5fa6475c4c5b731740ba33f79c2b",
+    "rebuilt_sha256": "07a47e5f4b3f20a33b87f5cacc75a3d78f76ccdccd1a3951486da1a8da0576fd"
+  },
+  "index.html": {
+    "checked_in_sha256": "f14b6cf1e09a44aeb860c505b842a667787c133461484dbb6208ee76f3f55368",
+    "rebuilt_sha256": "adcced5ef75e16bb9a944a4acea3360c79f61ab8835d241d6c493de8b22b7f35"
+  },
+  "speisekarte.html": {
+    "checked_in_sha256": "c42fdbd250b6b9ace4e924147aa5b53d1ca12ebcdc69d63b8afc2cf6365797f0",
+    "rebuilt_sha256": "772747da686431cf01c7b8c7534f69cf6e406bee167b71a126c0d1bf7ffbfa73"
+  }
+}
