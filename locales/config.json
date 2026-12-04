@@ -15,61 +15,74 @@
       "name": "Italiano",
       "locale": "it_IT",
       "date_locale": "it-IT"
+    },
+    "fr": {
+      "name": "Français",
+      "locale": "fr_FR",
+      "date_locale": "fr-FR"
     }
   },
-  "planned_languages": [
-    "fr"
-  ],
+  "planned_languages": [],
   "pages": {
     "index": {
       "de": "/",
       "en": "/en/",
-      "it": "/it/"
+      "it": "/it/",
+      "fr": "/fr/"
     },
     "speisekarte": {
       "de": "/speisekarte",
       "en": "/en/menu",
-      "it": "/it/menu"
+      "it": "/it/menu",
+      "fr": "/fr/carte"
     },
     "mittagstisch": {
       "de": "/mittagstisch",
       "en": "/en/lunch",
-      "it": "/it/pranzo"
+      "it": "/it/pranzo",
+      "fr": "/fr/menu-du-midi"
     },
     "ueber-uns": {
       "de": "/ueber-uns",
       "en": "/en/about",
-      "it": "/it/chi-siamo"
+      "it": "/it/chi-siamo",
+      "fr": "/fr/a-propos"
     },
     "galerie": {
       "de": "/galerie",
       "en": "/en/gallery",
-      "it": "/it/galleria"
+      "it": "/it/galleria",
+      "fr": "/fr/galerie"
     },
     "feiern": {
       "de": "/feiern",
       "en": "/en/private-events",
-      "it": "/it/feste-private"
+      "it": "/it/feste-private",
+      "fr": "/fr/fetes-privees"
     },
     "bestellen": {
       "de": "/bestellen",
       "en": "/en/order",
-      "it": "/it/ordina"
+      "it": "/it/ordina",
+      "fr": "/fr/commander"
     },
     "kontakt": {
       "de": "/kontakt",
       "en": "/en/contact",
-      "it": "/it/contatti"
+      "it": "/it/contatti",
+      "fr": "/fr/contact"
     },
     "impressum": {
       "de": "/impressum",
       "en": "/en/legal-notice",
-      "it": "/it/note-legali"
+      "it": "/it/note-legali",
+      "fr": "/fr/mentions-legales"
     },
     "datenschutz": {
       "de": "/datenschutz",
       "en": "/en/privacy",
-      "it": "/it/privacy"
+      "it": "/it/privacy",
+      "fr": "/fr/confidentialite"
     }
   },
   "business_tokens": {
