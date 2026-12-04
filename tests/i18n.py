@@ -70,7 +70,7 @@ class Invariants(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
     def test_shared_menu_names_prices_and_lunch_rotation(self):
-        de, en, it = [Page(i18n.output_file('speisekarte', code).read_text()) for code in ('de', 'en', 'it')]
+        de, en, it, fr = [Page(i18n.output_file('speisekarte', code).read_text()) for code in ('de', 'en', 'it', 'fr')]
         menu = json.loads((ROOT / 'menu.json').read_text())
         self.assertEqual(de.names, [i['name'] for c in menu for i in c['items']])
         self.assertEqual(en.names, de.names)
@@ -79,6 +79,8 @@ class Invariants(unittest.TestCase):
         source = json.loads((ROOT / 'templates/mittagstisch-menu.json').read_text())
         self.assertEqual(it.names, de.names)
         self.assertEqual(it.prices, de.prices)
+        self.assertEqual(fr.names, de.names)
+        self.assertEqual(fr.prices, de.prices)
         for lang in i18n.CONFIG['languages']:
             data = Page(i18n.output_file('mittagstisch', lang).read_text()).scripts['lunch-data']
             self.assertEqual(list(data['recipes']), list(source['recipes']))
@@ -139,6 +141,19 @@ class Invariants(unittest.TestCase):
             for de, it in glossary.items():
                 if de.lower() in original.lower(): self.assertIn(it, translated.lower(), original)
 
+    def test_french_preserves_ingredients_and_allergen_markings(self):
+        descriptions = [i['description'] for c in json.loads((ROOT / 'menu.json').read_text()) for i in c['items']]
+        descriptions += list(json.loads((ROOT / 'templates/mittagstisch-menu.json').read_text())['recipes'].values())
+        glossary = {'Sahne': 'crème', 'Schwein': 'porc', 'Puten': 'dinde', 'Garnelen': 'crevettes', 'Thunfisch': 'thon', 'Sardellen': 'anchois', 'Champignons': 'champignon', 'Schinken': 'jambon', 'Mozzarella': 'mozzarella', 'Gorgonzola': 'gorgonzola'}
+        for original in descriptions:
+            translated = i18n.translate(original, 'fr')
+            self.assertEqual(re.findall(r'\d+(?:[,.]\d+)?', original), re.findall(r'\d+(?:[,.]\d+)?', translated), original)
+            self.assertEqual(re.findall(r'\([A-Z0-9, .]+\)', original), re.findall(r'\([A-Z0-9, .]+\)', translated), original)
+            for de, fr in glossary.items():
+                if de.lower() in original.lower():
+                    terms = ('jambon', 'épaule de porc cuite') if de == 'Schinken' else (fr,)
+                    self.assertTrue(any(term in translated.lower() for term in terms), original)
+
     def test_isolated_build_is_repeatable_shared_and_fails_before_writing(self):
         with tempfile.TemporaryDirectory(prefix='alberto-i18n-build-') as tmp:
             copy = Path(tmp) / 'site'
@@ -146,7 +161,7 @@ class Invariants(unittest.TestCase):
             def build(ok=True):
                 result = subprocess.run([sys.executable, 'scripts/build.py'], cwd=copy, capture_output=True, text=True)
                 self.assertEqual(result.returncode == 0, ok, result.stderr[-1500:])
-            def outputs(): return {str(p.relative_to(copy)): p.read_bytes() for p in list(copy.glob('*.html')) + list(copy.glob('en/*.html')) + list(copy.glob('it/*.html')) + [copy / 'sitemap.xml', copy / 'robots.txt']}
+            def outputs(): return {str(p.relative_to(copy)): p.read_bytes() for p in list(copy.glob('*.html')) + list(copy.glob('en/*.html')) + list(copy.glob('it/*.html')) + list(copy.glob('fr/*.html')) + [copy / 'sitemap.xml', copy / 'robots.txt']}
             before = outputs(); build(); self.assertEqual(outputs(), before)
             # A single shared menu edit must update both languages, without a new name translation.
             menu = json.loads((copy / 'menu.json').read_text())
@@ -158,10 +173,10 @@ class Invariants(unittest.TestCase):
             facts['lunch']['prices'][0] = '18,01 €'
             (copy / 'data/business.json').write_text(json.dumps(facts, ensure_ascii=False))
             build()
-            for file in ('speisekarte.html', 'en/menu.html', 'it/menu.html'):
+            for file in ('speisekarte.html', 'en/menu.html', 'it/menu.html', 'fr/carte.html'):
                 page = Page((copy / file).read_text()); self.assertEqual(page.names[0], 'Shared Name Test'); self.assertEqual(page.prices[0], '13,01 €')
                 self.assertIn('tel:+497621000000', (copy / file).read_text())
-            for file in ('mittagstisch.html', 'en/lunch.html', 'it/pranzo.html'):
+            for file in ('mittagstisch.html', 'en/lunch.html', 'it/pranzo.html', 'fr/menu-du-midi.html'):
                 self.assertEqual(Page((copy / file).read_text()).scripts['lunch-data']['prices'][0], '18,01 €')
             before = outputs()
             catalog = json.loads((copy / 'locales/en.json').read_text()); catalog['text'].pop('Zum Inhalt springen')
