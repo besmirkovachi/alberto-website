@@ -10,52 +10,66 @@
       "name": "English",
       "locale": "en_GB",
       "date_locale": "en-GB"
+    },
+    "it": {
+      "name": "Italiano",
+      "locale": "it_IT",
+      "date_locale": "it-IT"
     }
   },
   "planned_languages": [
-    "fr",
-    "it"
+    "fr"
   ],
   "pages": {
     "index": {
       "de": "/",
-      "en": "/en/"
+      "en": "/en/",
+      "it": "/it/"
     },
     "speisekarte": {
       "de": "/speisekarte",
-      "en": "/en/menu"
+      "en": "/en/menu",
+      "it": "/it/menu"
     },
     "mittagstisch": {
       "de": "/mittagstisch",
-      "en": "/en/lunch"
+      "en": "/en/lunch",
+      "it": "/it/pranzo"
     },
     "ueber-uns": {
       "de": "/ueber-uns",
-      "en": "/en/about"
+      "en": "/en/about",
+      "it": "/it/chi-siamo"
     },
     "galerie": {
       "de": "/galerie",
-      "en": "/en/gallery"
+      "en": "/en/gallery",
+      "it": "/it/galleria"
     },
     "feiern": {
       "de": "/feiern",
-      "en": "/en/private-events"
+      "en": "/en/private-events",
+      "it": "/it/feste-private"
     },
     "bestellen": {
       "de": "/bestellen",
-      "en": "/en/order"
+      "en": "/en/order",
+      "it": "/it/ordina"
     },
     "kontakt": {
       "de": "/kontakt",
-      "en": "/en/contact"
+      "en": "/en/contact",
+      "it": "/it/contatti"
     },
     "impressum": {
       "de": "/impressum",
-      "en": "/en/legal-notice"
+      "en": "/en/legal-notice",
+      "it": "/it/note-legali"
     },
     "datenschutz": {
       "de": "/datenschutz",
-      "en": "/en/privacy"
+      "en": "/en/privacy",
+      "it": "/it/privacy"
     }
   },
   "business_tokens": {
