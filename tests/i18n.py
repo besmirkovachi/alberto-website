@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent content/SEO/build invariants for the bilingual static output."""
+"""Independent content/SEO/build invariants for the multilingual static output."""
 import hashlib
 import json
 from html.parser import HTMLParser
@@ -70,14 +70,16 @@ class Invariants(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
 
     def test_shared_menu_names_prices_and_lunch_rotation(self):
-        de, en = [Page(i18n.output_file('speisekarte', code).read_text()) for code in ('de', 'en')]
+        de, en, it = [Page(i18n.output_file('speisekarte', code).read_text()) for code in ('de', 'en', 'it')]
         menu = json.loads((ROOT / 'menu.json').read_text())
         self.assertEqual(de.names, [i['name'] for c in menu for i in c['items']])
         self.assertEqual(en.names, de.names)
         self.assertEqual(en.prices, de.prices)
         self.assertEqual(len(en.names), 151)
         source = json.loads((ROOT / 'templates/mittagstisch-menu.json').read_text())
-        for lang in ('de', 'en'):
+        self.assertEqual(it.names, de.names)
+        self.assertEqual(it.prices, de.prices)
+        for lang in i18n.CONFIG['languages']:
             data = Page(i18n.output_file('mittagstisch', lang).read_text()).scripts['lunch-data']
             self.assertEqual(list(data['recipes']), list(source['recipes']))
             self.assertEqual(data['closures'], source['closures'])
@@ -87,12 +89,12 @@ class Invariants(unittest.TestCase):
                 self.assertEqual(len(actual), 4)
                 for a, e in zip(actual, expected): self.assertEqual(a['dishes'], e['dishes'])
 
-    def test_seo_all_twenty_pages(self):
+    def test_seo_all_localized_pages(self):
         for page in i18n.CONFIG['pages']:
             for lang in i18n.CONFIG['languages']:
                 with self.subTest(page=page, lang=lang):
                     markup = i18n.output_file(page, lang).read_text()
-                    if lang == 'en': self.assertNotIn('lang="it"', markup)
+                    self.assertRegex(markup, f'<html lang="{lang}">')
                     result = Page(markup)
                     url = 'https://restaurantalberto.de' + i18n.route(page, lang)
                     self.assertEqual([x['href'] for x in result.links if x.get('rel') == 'canonical'], [url])
@@ -100,14 +102,14 @@ class Invariants(unittest.TestCase):
                     self.assertEqual(result.meta['og:url'], url)
                     self.assertEqual(result.meta['og:title'], result.title)
                     self.assertEqual(result.meta['og:description'], result.meta['description'])
-                    self.assertEqual({x['hreflang']: x['href'] for x in result.links if x.get('rel') == 'alternate'}, {code: 'https://restaurantalberto.de' + i18n.route(page, 'de' if code == 'x-default' else code) for code in ('de', 'en', 'x-default')})
+                    self.assertEqual({x['hreflang']: x['href'] for x in result.links if x.get('rel') == 'alternate'}, {code: 'https://restaurantalberto.de' + i18n.route(page, 'de' if code == 'x-default' else code) for code in (*i18n.CONFIG['languages'], 'x-default')})
                     schemas = [x for x in result.scripts.values() if isinstance(x, dict) and '@type' in x]
                     self.assertEqual([x['@type'] for x in schemas], ['Restaurant', 'WebPage'])
                     self.assertEqual(schemas[1]['inLanguage'], lang)
                     self.assertEqual(schemas[0]['telephone'], i18n.BUSINESS['phone'])
         tree = ET.parse(ROOT / 'sitemap.xml')
-        self.assertEqual(len(tree.getroot()), 20)
-        for row in tree.getroot(): self.assertEqual(len(row), 4)
+        self.assertEqual(len(tree.getroot()), len(i18n.CONFIG['pages']) * len(i18n.CONFIG['languages']))
+        for row in tree.getroot(): self.assertEqual(len(row), len(i18n.CONFIG['languages']) + 2)
 
     def test_missing_translations_fail_and_names_have_no_catalog(self):
         with self.assertRaises(ValueError): i18n.translate('A new untranslated sentence.', 'en')
@@ -126,6 +128,17 @@ class Invariants(unittest.TestCase):
             for de, en in glossary.items():
                 if de.lower() in original.lower(): self.assertIn(en, translated.lower(), original)
 
+    def test_italian_preserves_ingredients_and_allergen_markings(self):
+        descriptions = [i['description'] for c in json.loads((ROOT / 'menu.json').read_text()) for i in c['items']]
+        descriptions += list(json.loads((ROOT / 'templates/mittagstisch-menu.json').read_text())['recipes'].values())
+        glossary = {'Sahne': 'panna', 'Schwein': 'maiale', 'Puten': 'tacchino', 'Garnelen': 'gamberi', 'Thunfisch': 'tonno', 'Sardellen': 'acciughe', 'Champignons': 'champignon', 'Schinken': 'prosciutto', 'Mozzarella': 'mozzarella', 'Gorgonzola': 'gorgonzola'}
+        for original in descriptions:
+            translated = i18n.translate(original, 'it')
+            self.assertEqual(re.findall(r'\d+(?:[,.]\d+)?', original), re.findall(r'\d+(?:[,.]\d+)?', translated), original)
+            self.assertEqual(re.findall(r'\([A-Z0-9, .]+\)', original), re.findall(r'\([A-Z0-9, .]+\)', translated), original)
+            for de, it in glossary.items():
+                if de.lower() in original.lower(): self.assertIn(it, translated.lower(), original)
+
     def test_isolated_build_is_repeatable_shared_and_fails_before_writing(self):
         with tempfile.TemporaryDirectory(prefix='alberto-i18n-build-') as tmp:
             copy = Path(tmp) / 'site'
@@ -133,7 +146,7 @@ class Invariants(unittest.TestCase):
             def build(ok=True):
                 result = subprocess.run([sys.executable, 'scripts/build.py'], cwd=copy, capture_output=True, text=True)
                 self.assertEqual(result.returncode == 0, ok, result.stderr[-1500:])
-            def outputs(): return {str(p.relative_to(copy)): p.read_bytes() for p in list(copy.glob('*.html')) + list((copy / 'en').glob('*.html')) + [copy / 'sitemap.xml', copy / 'robots.txt']}
+            def outputs(): return {str(p.relative_to(copy)): p.read_bytes() for p in list(copy.glob('*.html')) + list(copy.glob('en/*.html')) + list(copy.glob('it/*.html')) + [copy / 'sitemap.xml', copy / 'robots.txt']}
             before = outputs(); build(); self.assertEqual(outputs(), before)
             # A single shared menu edit must update both languages, without a new name translation.
             menu = json.loads((copy / 'menu.json').read_text())
@@ -145,10 +158,10 @@ class Invariants(unittest.TestCase):
             facts['lunch']['prices'][0] = '18,01 €'
             (copy / 'data/business.json').write_text(json.dumps(facts, ensure_ascii=False))
             build()
-            for file in ('speisekarte.html', 'en/menu.html'):
+            for file in ('speisekarte.html', 'en/menu.html', 'it/menu.html'):
                 page = Page((copy / file).read_text()); self.assertEqual(page.names[0], 'Shared Name Test'); self.assertEqual(page.prices[0], '13,01 €')
                 self.assertIn('tel:+497621000000', (copy / file).read_text())
-            for file in ('mittagstisch.html', 'en/lunch.html'):
+            for file in ('mittagstisch.html', 'en/lunch.html', 'it/pranzo.html'):
                 self.assertEqual(Page((copy / file).read_text()).scripts['lunch-data']['prices'][0], '18,01 €')
             before = outputs()
             catalog = json.loads((copy / 'locales/en.json').read_text()); catalog['text'].pop('Zum Inhalt springen')
