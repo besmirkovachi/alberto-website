@@ -52,6 +52,17 @@ class Page(HTMLParser):
 
 
 class Invariants(unittest.TestCase):
+    def test_lunch_initializes_before_the_notes_in_every_language(self):
+        initializer = '<script>' + (ROOT / 'mittagstisch.js').read_text(encoding='utf-8') + '</script>'
+        for lang in i18n.CONFIG['languages']:
+            with self.subTest(lang=lang):
+                html = i18n.output_file('mittagstisch', lang).read_text(encoding='utf-8')
+                self.assertEqual(html.count(initializer), 1)
+                self.assertNotRegex(html, r'<script[^>]+src="[^"]*mittagstisch\.js')
+                self.assertLess(html.index('id="lunch-special"'), html.index('id="lunch-data"'))
+                self.assertLess(html.index('id="lunch-data"'), html.index(initializer))
+                self.assertLess(html.index(initializer), html.index('class="lunch-notes"'))
+
     def test_german_content_media_and_metadata_are_preserved(self):
         fixture = json.loads((ROOT / 'tests/fixtures/i18n-baseline.json').read_text())
         for page, before in fixture['pages'].items():

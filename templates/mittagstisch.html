@@ -42,9 +42,12 @@
         <h3 id="lunch-special-title">Espresso &amp; Tiramisu</h3>
         <p>4,90 €</p>
       </div>
-      <img src="assets/alberto-espresso-tiramisu.png" width="1170" height="1344" alt="Espresso in der Alberto-Tasse und Tiramisu auf einem grünen Teller" loading="lazy" decoding="async">
+      <div id="lunch-special-space" aria-hidden="true" style="aspect-ratio:1170/1344"></div>
+      <template id="lunch-special-photo"><img src="assets/alberto-espresso-tiramisu.png" width="1170" height="1344" alt="Espresso in der Alberto-Tasse und Tiramisu auf einem grünen Teller" loading="lazy" decoding="async"></template>
     </aside>
   </div>
+<script id="lunch-data" type="application/json">{{LUNCH_DATA}}</script>
+<script>{{LUNCH_INITIALIZER}}</script>
   <div class="lunch-notes">
     <div><p>Alle Mittagsgerichte werden mit einem Beilagensalat serviert.</p>
     <p>Nur zum Verzehr im Restaurant. Mittwoch Ruhetag · Kein Mittagstisch an gesetzlichen Feiertagen.</p></div>
@@ -52,5 +55,3 @@
   </div>
   <p class="lunch-allergens">Bei Fragen zu Allergenen, Zusatzstoffen oder Unverträglichkeiten wenden Sie sich bitte an unser Servicepersonal. Wir informieren Sie gerne.</p>
 </div>
-<script id="lunch-data" type="application/json">{{LUNCH_DATA}}</script>
-<script src="mittagstisch.js" defer></script>

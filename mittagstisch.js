@@ -168,6 +168,18 @@
   }
 
   refresh();
+
+  // The original lazy photo retains its exact size with CSS until load.
+  // Activating it afterward keeps it out of the initial page's load event.
+  const specialPhoto = element("lunch-special-photo");
+  const releaseSpecialPhoto = () => {
+    if (!specialPhoto) return;
+    element("lunch-special-space").replaceWith(specialPhoto.content);
+    specialPhoto.remove();
+  };
+  if (document.readyState === "complete") releaseSpecialPhoto();
+  else window.addEventListener("load", releaseSpecialPhoto, {once: true});
+
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("pageshow", refresh);
 })();

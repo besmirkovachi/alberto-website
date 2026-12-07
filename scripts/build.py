@@ -176,6 +176,13 @@ for page in PAGES:
         data['prices'] = BUSINESS['lunch']['prices']
         payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
         body = body.replace('{{LUNCH_DATA}}', payload)
+        # Build the calendar and dishes before the parser exposes the notes/footer
+        # below them. Same runtime and inline data, without a deferred fetch or
+        # a fixed-height placeholder that would fail on closures/translations.
+        initializer = (ROOT / 'mittagstisch.js').read_text(encoding='utf-8')
+        if re.search(r'</script', initializer, re.IGNORECASE):
+            raise ValueError('Unsafe closing script tag in the lunch initializer.')
+        body = body.replace('{{LUNCH_INITIALIZER}}', initializer)
     if page == 'speisekarte': css_files.append('menu-premium.css')
     if page in ('ueber-uns','galerie','feiern'): css_files.append('story-pages.css')
     if page in ('bestellen','kontakt','impressum','datenschutz'): css_files.append('service-pages.css')
