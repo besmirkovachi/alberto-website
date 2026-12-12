@@ -49,8 +49,12 @@ def image_token(match):
     parts[1]=' '.join(parts[1].split())
     return photo(parts[0],parts[1],parts[2] if len(parts)>2 else '',len(parts)>3 and parts[3]=='eager')
 
-def nav(page, mobile=False, items=None):
+def nav(page, mobile=False, items=None, menu_dialog=False):
     links = ([('index','Startseite')]+HEADER_NAV) if mobile else (NAV if items is None else items)
+    if menu_dialog:
+        mobile_order = ('index', 'speisekarte', 'mittagstisch', 'bestellen', 'feiern', 'ueber-uns', 'galerie', 'kontakt')
+        by_slug = dict(links)
+        links = [(slug, by_slug[slug]) for slug in mobile_order]
     return ''.join(f'<a href="{'/' if slug == 'index' else '/' + slug}" {"aria-current=page" if slug==page else ""}><span>{label}</span>{"<span aria-hidden=true>↗</span>" if mobile else ""}</a>' for slug,label in links)
 
 def header(page):
@@ -61,7 +65,7 @@ def header(page):
 <nav class="desktop-nav nav-right" aria-label="Besuch planen">{nav(page,items=HEADER_NAV[4:])}</nav>
 <button class="nav-toggle" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><span>Menü</span><span class="menu-lines" aria-hidden="true"></span></button>
 </div></header>
-<dialog class="mobile-menu" id="mobile-menu" aria-label="Hauptnavigation"><div class="mobile-menu-top"><span class="eyebrow">Benvenuti da Alberto</span><button class="icon-button menu-close" aria-label="Menü schließen">×</button></div><nav aria-label="Mobile Hauptnavigation">{nav(page,True)}</nav><div class="mobile-menu-bottom"><span class="tricolore" aria-hidden="true"></span><p>Ein Stück Italien.<br>Mitten in Weil am Rhein.</p><a href="tel:+4976216869205">+49 7621 686 92 05 ↗</a></div></dialog>
+<dialog class="mobile-menu" id="mobile-menu" aria-label="Hauptnavigation"><div class="mobile-menu-top"><span class="eyebrow">Benvenuti da Alberto</span><button class="icon-button menu-close" aria-label="Menü schließen">×</button></div><nav aria-label="Mobile Hauptnavigation">{nav(page,True,menu_dialog=True)}</nav><div class="mobile-menu-bottom"><span class="tricolore" aria-hidden="true"></span><p>Ein Stück Italien.<br>Mitten in Weil am Rhein.</p><a href="tel:+4976216869205">+49 7621 686 92 05 ↗</a></div></dialog>
 <noscript><nav class="nojs-nav" aria-label="Seitennavigation">{nav(page,True)}</nav></noscript>'''
 
 def footer(page=""):
