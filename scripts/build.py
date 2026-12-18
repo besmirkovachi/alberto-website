@@ -164,6 +164,22 @@ def gallery():
 schema={'@context':'https://schema.org','@type':'Restaurant','name':'Ristorante Pizzeria Alberto','telephone':'+4976216869205','email':'info@restaurant-alberto.de','servesCuisine':'Italian','address':{'@type':'PostalAddress','streetAddress':'Holzmattenweg 13','postalCode':'79576','addressLocality':'Weil am Rhein','addressCountry':'DE'},'openingHoursSpecification':[{'@type':'OpeningHoursSpecification','dayOfWeek':['Monday','Tuesday','Thursday','Friday','Saturday','Sunday'],'opens':start,'closes':end} for start,end in [('11:30','14:00'),('17:00','22:30')]]}
 if SITE_URL: schema.update(url=SITE_URL,image=SITE_URL+'/assets/hero.webp',hasMenu=SITE_URL+'/speisekarte')
 
+# Homepage-only festive notice; expire at midnight Europe/Berlin on 2 Jan 2027.
+HOLIDAY_HOURS_HEAD = "<style>.holiday-hours{display:none;background:#f5f1e8;color:#173b2e;border-bottom:1px solid #ded5c7}.holiday-hours-active .holiday-hours{display:block}.holiday-hours__inner{max-width:76rem;margin:auto;padding:20px clamp(18px,5vw,40px) 18px;display:grid;grid-template-columns:1fr 1.65fr;align-items:center;gap:14px 36px}.holiday-hours__eyebrow{margin:0 0 3px;color:#8f4437;font:600 .65rem/1.35 Manrope,sans-serif;letter-spacing:.045em;text-transform:uppercase}.holiday-hours h2{margin:0;font:500 clamp(1.7rem,5vw,2.4rem)/1.05 \"Cormorant Garamond\",Georgia,serif;color:inherit}.holiday-hours dl{margin:0;font:400 clamp(.73rem,2.95vw,.85rem)/1.25 Manrope,sans-serif}.holiday-hours__row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:7px;border-top:1px solid #dad2c5;padding:6px 0}.holiday-hours dt{font-weight:600}.holiday-hours dd{margin:0;text-align:right}.holiday-hours__row--closed dd{color:#8f4437}.holiday-hours__row:last-child dd{font-weight:600}@media(max-width:720px){.holiday-hours__inner{display:block;padding-top:14px;padding-bottom:12px}.holiday-hours dl{margin-top:8px}}</style><script>(()=>{const timeLeft=Date.UTC(2027,0,1,23)-Date.now();if(timeLeft<=0)return;const root=document.documentElement;root.classList.add(\"holiday-hours-active\");if(timeLeft<2147483647)setTimeout(()=>root.classList.remove(\"holiday-hours-active\"),timeLeft);})();</script>"
+HOLIDAY_HOURS_MARKUP = {
+    "de": "<aside class=\"holiday-hours\" aria-labelledby=\"holiday-hours-title\"><div class=\"holiday-hours__inner\"><div><p class=\"holiday-hours__eyebrow\">Weihnachten &amp; Neujahr</p><h2 id=\"holiday-hours-title\">Öffnungszeiten</h2></div><dl><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>23.–24. Dezember</dt><dd>Geschlossen</dd></div><div class=\"holiday-hours__row\"><dt>25.–29. Dezember</dt><dd>Geöffnet</dd></div><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>30.–31. Dezember</dt><dd>Geschlossen</dd></div><div class=\"holiday-hours__row\"><dt>1. Januar</dt><dd>Ab 17:00 Uhr geöffnet</dd></div></dl></div></aside>",
+    "en": "<aside class=\"holiday-hours\" aria-labelledby=\"holiday-hours-title\"><div class=\"holiday-hours__inner\"><div><p class=\"holiday-hours__eyebrow\">Christmas &amp; New Year</p><h2 id=\"holiday-hours-title\">Opening hours</h2></div><dl><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>23–24 December</dt><dd>Closed</dd></div><div class=\"holiday-hours__row\"><dt>25–29 December</dt><dd>Open</dd></div><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>30–31 December</dt><dd>Closed</dd></div><div class=\"holiday-hours__row\"><dt>1 January</dt><dd>Open from 17:00</dd></div></dl></div></aside>",
+    "it": "<aside class=\"holiday-hours\" aria-labelledby=\"holiday-hours-title\"><div class=\"holiday-hours__inner\"><div><p class=\"holiday-hours__eyebrow\">Natale e Capodanno</p><h2 id=\"holiday-hours-title\">Orari di apertura</h2></div><dl><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>23–24 dicembre</dt><dd>Chiuso</dd></div><div class=\"holiday-hours__row\"><dt>25–29 dicembre</dt><dd>Aperto</dd></div><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>30–31 dicembre</dt><dd>Chiuso</dd></div><div class=\"holiday-hours__row\"><dt>1° gennaio</dt><dd>Aperto dalle 17:00</dd></div></dl></div></aside>",
+    "fr": "<aside class=\"holiday-hours\" aria-labelledby=\"holiday-hours-title\"><div class=\"holiday-hours__inner\"><div><p class=\"holiday-hours__eyebrow\">Noël et Nouvel An</p><h2 id=\"holiday-hours-title\">Horaires d’ouverture</h2></div><dl><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>23–24 décembre</dt><dd>Fermé</dd></div><div class=\"holiday-hours__row\"><dt>25–29 décembre</dt><dd>Ouvert</dd></div><div class=\"holiday-hours__row holiday-hours__row--closed\"><dt>30–31 décembre</dt><dd>Fermé</dd></div><div class=\"holiday-hours__row\"><dt>1er janvier</dt><dd>Ouvert à partir de 17 h</dd></div></dl></div></aside>"
+}
+
+def with_holiday_hours(html, language):
+    marker = '<main id="main">'
+    if html.count('</head>') != 1 or html.count(marker) != 1:
+        raise ValueError('Homepage holiday notice requires a single head and main')
+    html = html.replace('</head>', HOLIDAY_HOURS_HEAD + '</head>', 1)
+    return html.replace(marker, marker + HOLIDAY_HOURS_MARKUP[language], 1)
+
 rendered = {}
 for page in PAGES:
     title = CATALOGS['de']['seo'][page]['title']
@@ -208,7 +224,8 @@ for page in PAGES:
     html=html.replace('↗',arrow).replace('✳',flower)
     for language in CONFIG['languages']:
         destination = output_file(page, language)
-        rendered[destination] = document(html, page, language, SITE_URL)
+        localized = document(html, page, language, SITE_URL)
+        rendered[destination] = with_holiday_hours(localized, language) if page == 'index' else localized
 # Validate every translation before replacing any generated page.
 for destination, content in rendered.items():
     destination.parent.mkdir(parents=True, exist_ok=True)
