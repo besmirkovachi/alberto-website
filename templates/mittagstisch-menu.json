@@ -9,6 +9,16 @@
         "it": "Il nostro ristorante è chiuso il 24 dicembre. Il menu del pranzo non è disponibile.",
         "fr": "Notre restaurant est fermé le 24 décembre. Le menu du midi n’est pas proposé ce jour-là."
       }
+    },
+    {
+      "from": "2026-12-31",
+      "to": "2026-12-31",
+      "notice": {
+        "de": "Unser Restaurant bleibt am 31. Dezember geschlossen. An diesem Tag gibt es keinen Mittagstisch.",
+        "en": "Our restaurant is closed on 31 December. There is no lunch menu on this day.",
+        "it": "Il nostro ristorante è chiuso il 31 dicembre. Il menu del pranzo non è disponibile.",
+        "fr": "Notre restaurant est fermé le 31 décembre. Le menu du midi n’est pas proposé ce jour-là."
+      }
     }
   ],
   "recipes": {

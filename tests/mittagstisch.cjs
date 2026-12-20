@@ -53,7 +53,12 @@ test("Statutory BW holidays, regular service dates and inclusive restaurant clos
   for (const language of ["de","en","it","fr"]) {
     assert.equal(closureReason(christmasEve, menu.closures, language), menu.closures[0].notice[language]);
   }
-  for (const date of [21,22,31]) assert.equal(closureReason(dayNumber(2026,12,date),menu.closures), "");
+  const newYearsEve = dayNumber(2026,12,31);
+  for (const language of ["de","en","it","fr"]) {
+    assert.equal(closureReason(newYearsEve, menu.closures, language), menu.closures[1].notice[language]);
+  }
+  for (const date of [21,22,28,29]) assert.equal(closureReason(dayNumber(2026,12,date),menu.closures), "");
+  assert.equal(closureReason(dayNumber(2027,12,31),menu.closures), "");
   assert.equal(closureReason(dayNumber(2027,12,24),menu.closures), "");
 });
 
