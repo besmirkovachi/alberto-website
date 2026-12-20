@@ -1,5 +1,16 @@
 {
-  "closures": [],
+  "closures": [
+    {
+      "from": "2026-12-24",
+      "to": "2026-12-24",
+      "notice": {
+        "de": "Unser Restaurant bleibt am 24. Dezember geschlossen. An diesem Tag gibt es keinen Mittagstisch.",
+        "en": "Our restaurant is closed on 24 December. There is no lunch menu on this day.",
+        "it": "Il nostro ristorante è chiuso il 24 dicembre. Il menu del pranzo non è disponibile.",
+        "fr": "Notre restaurant est fermé le 24 décembre. Le menu du midi n’est pas proposé ce jour-là."
+      }
+    }
+  ],
   "recipes": {
     "Paprikaschnitzel": "Saftiges Schweineschnitzel in würziger Paprika-Tomatensauce.",
     "Scaloppine al Limone": "Zartes Schweineschnitzel in feiner Zitronensauce.",

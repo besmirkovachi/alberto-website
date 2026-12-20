@@ -49,7 +49,12 @@ test("Statutory BW holidays, regular service dates and inclusive restaurant clos
   const closures = [{from:"2026-11-30",to:"2026-12-01"}];
   for (const iso of ["2026-11-30","2026-12-01"]) assert.match(closureReason(Date.parse(iso) / 86400000, closures), /Betriebsferien/);
   assert.equal(closureReason(dayNumber(2026,12,3),closures), "");
-  assert.deepEqual(menu.closures, []);
+  const christmasEve = dayNumber(2026,12,24);
+  for (const language of ["de","en","it","fr"]) {
+    assert.equal(closureReason(christmasEve, menu.closures, language), menu.closures[0].notice[language]);
+  }
+  for (const date of [21,22,31]) assert.equal(closureReason(dayNumber(2026,12,date),menu.closures), "");
+  assert.equal(closureReason(dayNumber(2027,12,24),menu.closures), "");
 });
 
 test("First-launch preview is limited to 20–22 November in Berlin", () => {
