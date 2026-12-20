@@ -23,8 +23,16 @@ const catalogs={de:require('../locales/de.json'),en:require('../locales/en.json'
   await p.locator('#lunch-days button').nth(2).click();await p.clock.fastForward(61000);assert.equal(await p.locator('#lunch-days button').nth(2).getAttribute('aria-pressed'),'true');
   await p.clock.setSystemTime(new Date('2026-11-29T23:59:50+01:00'));await p.reload();await p.clock.fastForward(11000);assert.equal(await p.locator('#lunch-days button').first().getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#lunch-notice').isVisible(),false);
   await p.clock.setSystemTime(new Date('2026-12-25T12:00:00+01:00'));await p.reload();assert.equal(await p.locator('#lunch-availability').textContent(),catalogs[lang].runtime.holidays);assert.equal(await p.locator('.lunch-dish').count(),0);await p.locator('#lunch-days button').first().click();assert.equal(await p.locator('.lunch-dish').count(),4);
+  await p.clock.setSystemTime(new Date('2026-12-24T12:00:00+01:00'));await p.reload();
+  const dec24Notice=source.closures.find(closure=>closure.from==='2026-12-24').notice[lang];
+  assert.equal(await p.locator('#lunch-availability').textContent(),dec24Notice);
+  assert.equal(await p.locator('#lunch-days button').nth(2).getAttribute('aria-pressed'),'true');
+  assert.equal(await p.locator('.lunch-dish').count(),0);
+  assert.equal(await p.locator('#lunch-special').isVisible(),false);
+  await p.locator('#lunch-days button').first().click();assert.equal(await p.locator('.lunch-dish').count(),4);
+  await p.locator('#lunch-days button').nth(2).click();assert.equal(await p.locator('#lunch-availability').textContent(),dec24Notice);assert.equal(await p.locator('.lunch-dish').count(),0);
   // A closure is test data injected into the response, never a production file edit.
-  await p.route('**'+(lang==='de'?'/mittagstisch':'/en/lunch'),async route=>{const response=await route.fetch();let html=await response.text();html=html.replace(/("closures":)\[\]/,'$1[{"from":"2026-11-23","to":"2026-12-06"}]');await route.fulfill({response,body:html});});
+  await p.route('**'+(lang==='de'?'/mittagstisch':'/en/lunch'),async route=>{const response=await route.fetch();let html=await response.text();html=html.replace(/(<script id="lunch-data" type="application\/json">)([^<]*)(<\/script>)/,(_,open,json,close)=>{const data=JSON.parse(json);data.closures.push({from:"2026-11-23",to:"2026-12-06"});return open+JSON.stringify(data)+close;});await route.fulfill({response,body:html});});
   await p.clock.setSystemTime(new Date('2026-11-26T12:00:00+01:00'));await p.reload();assert.equal(await p.locator('#lunch-availability').textContent(),catalogs[lang].runtime.closures);assert.equal(await p.locator('.lunch-dish').count(),0);
   completed.push(lang+': launch 20–23, weekdays, all first-week dishes/prices/descriptions, Wednesday, manual selection, live Saturday/Monday rollover, holidays, closures');await p.close();
  }

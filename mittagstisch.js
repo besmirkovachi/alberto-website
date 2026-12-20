@@ -43,12 +43,16 @@
   const fixedHolidays = new Set(["01-01", "01-06", "05-01", "10-03", "11-01", "12-25", "12-26"]);
   const easterOffsets = new Set([-2, 1, 39, 50, 60]);
 
-  function closureReason(day, closures) {
+  const defaultClosure = "Betriebsferien – an diesem Tag gibt es keinen Mittagstisch.";
+  const defaultHoliday = "Gesetzlicher Feiertag – an diesem Tag gibt es keinen Mittagstisch.";
+
+  function closureReason(day, closures, language = "de") {
     const date = new Date(day * dayMs);
     const iso = date.toISOString().slice(0, 10);
-    if (closures.some(({from, to}) => from <= iso && iso <= to)) return "Betriebsferien – an diesem Tag gibt es keinen Mittagstisch.";
+    const closure = closures.find(({from, to}) => from <= iso && iso <= to);
+    if (closure) return closure.notice?.[language] ?? closure.notice?.de ?? defaultClosure;
     if (fixedHolidays.has(iso.slice(5)) || easterOffsets.has(day - easterSunday(date.getUTCFullYear()))) {
-      return "Gesetzlicher Feiertag – an diesem Tag gibt es keinen Mittagstisch.";
+      return defaultHoliday;
     }
     return "";
   }
@@ -60,9 +64,10 @@
   const copy = JSON.parse(element("alberto-i18n")?.textContent || "{}");
   const say = (key, fallback) => copy[key] ?? fallback;
   const closureText = (day, closures) => {
-    const reason = closureReason(day, closures);
-    if (!reason) return "";
-    return reason.startsWith("Betriebsferien") ? say("closures", reason) : say("holidays", reason);
+    const reason = closureReason(day, closures, document.documentElement.lang);
+    if (reason === defaultClosure) return say("closures", reason);
+    if (reason === defaultHoliday) return say("holidays", reason);
+    return reason;
   };
   const data = JSON.parse(element("lunch-data").textContent);
   const formatter = options => new Intl.DateTimeFormat(say("locale", "de-DE"), {timeZone: "UTC", ...options});
